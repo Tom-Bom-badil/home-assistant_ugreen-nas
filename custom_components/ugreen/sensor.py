@@ -556,8 +556,11 @@ def _firmware_update_state(data: object) -> str | None:
     remote = data.get("remote_base") or {}
     available = str(remote.get("versionName") or "").strip() if isinstance(remote, dict) else ""
 
-    if not current or not available:
+    if not current:
         return None
+
+    if not available:
+        return "False" if data.get("current_stat") == 1 and data.get("request_failed_reason") == 0 else None
 
     return str(current != available)
 
