@@ -10,7 +10,7 @@ from homeassistant.util import slugify
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.typing import StateType
-from homeassistant.helpers.entity import async_generate_entity_id
+from homeassistant.helpers.entity import EntityDescription, async_generate_entity_id
 from homeassistant.components.sensor import (
     SensorEntity,
     SensorDeviceClass,
@@ -789,13 +789,20 @@ class UgreenNasRootObjectSummary(CoordinatorEntity, SensorEntity):
         self._mk = match_key                      # (p,) | (p,v) | (global_index,)
         self._nas_device_id = _get_entity_prefix_slug(hass, entry_id)
 
-        # Friendly name (stable " Summary" suffix)
-        self._attr_has_entity_name = False
+        # Friendly name (stable " Summary" suffix); the label itself is translated
         entity_prefix = _get_entity_prefix(hass, entry_id)
         base_name = f"{entity_prefix} {title} Summary"
-        self._attr_name = base_name
         # Ensure entity_id contains "_summary" (generated from name)
-        self.entity_id = async_generate_entity_id("sensor.{}", self._attr_name, hass=self.hass)
+        self.entity_id = async_generate_entity_id("sensor.{}", base_name, hass=self.hass)
+        apply_translated_entity_name(
+            self,
+            EntityDescription(
+                key=f"root_summary_{match_kind}",
+                translation_key="root_summary",
+                translation_placeholders={"label": title},
+            ),
+            base_name,
+        )
 
         # Make unique_id explicitly end with "_summary" to separate from older IDs
         # e.g. "<entry>_root_summary_disk_1_summary"
@@ -1092,10 +1099,10 @@ class UgreenNasRootObjectSummary(CoordinatorEntity, SensorEntity):
                 label_val,
             )
         if label_val:
-            entity_prefix = _get_entity_prefix(self.hass, self._entry_id)
-            new_name = f"{entity_prefix} {label_val} Summary"
-            if getattr(self, "_attr_name", None) != new_name:
-                self._attr_name = new_name
+            placeholders = {"label": label_val}
+            if getattr(self, "_attr_translation_placeholders", None) != placeholders:
+                self._attr_translation_placeholders = placeholders
+                self.__dict__.pop("name", None)
 
         # 2) attributes from children (labels stripped)
         attrs = self._flatten_states_as_attrs(pairs)

@@ -131,7 +131,11 @@
         "name": "UGOS Version"
       },
       "update_available": {
-        "name": "Update Available"
+        "name": "Update Available",
+        "state": {
+          "False": "False",
+          "True": "True"
+        }
       },
       "nas_model": {
         "name": "NAS Model"
@@ -161,7 +165,10 @@
         "name": "Total Runtime"
       },
       "server_status": {
-        "name": "Server Status"
+        "name": "Server Status",
+        "state": {
+          "Normal": "Normal"
+        }
       },
       "system_status_code": {
         "name": "System Status Code"
@@ -218,13 +225,26 @@
         "name": "RAM Usage (Used GB)"
       },
       "fan_mode": {
-        "name": "Fan Mode"
+        "name": "Fan Mode",
+        "state": {
+          "default": "default",
+          "full power": "full power",
+          "quiet": "quiet"
+        }
       },
       "fan_status_overall": {
-        "name": "Fan Status (overall)"
+        "name": "Fan Status (overall)",
+        "state": {
+          "Normal": "Normal"
+        }
       },
       "power_mode": {
-        "name": "Power Mode"
+        "name": "Power Mode",
+        "state": {
+          "Balanced": "Balanced",
+          "Energy Saving": "Energy Saving",
+          "High Performance": "High Performance"
+        }
       },
       "overall_lan_upload_raw": {
         "name": "Overall LAN Upload (raw)"
@@ -269,7 +289,10 @@
         "name": "{prefix_name} Vendor"
       },
       "usb_type": {
-        "name": "{prefix_name} Type"
+        "name": "{prefix_name} Type",
+        "state": {
+          "Generic USB Device": "Generic USB Device"
+        }
       },
       "lan_mode": {
         "name": "{prefix_name} Mode"
@@ -332,13 +355,21 @@
         "name": "{prefix_name}"
       },
       "device_fan_status": {
-        "name": "{prefix_name} Status"
+        "name": "{prefix_name} Status",
+        "state": {
+          "Off": "Off",
+          "On": "On"
+        }
       },
       "cpu_fan": {
         "name": "CPU Fan"
       },
       "cpu_fan_status": {
-        "name": "CPU Fan Status"
+        "name": "CPU Fan Status",
+        "state": {
+          "Off": "Off",
+          "On": "On"
+        }
       },
       "pool_name": {
         "name": "Name"
@@ -350,7 +381,24 @@
         "name": "Level"
       },
       "pool_status": {
-        "name": "Status"
+        "name": "Status",
+        "state": {
+          "Adding hard drive": "Adding hard drive",
+          "Corrupted": "Corrupted",
+          "Creating": "Creating",
+          "Data organizing": "Data organizing",
+          "Degraded": "Degraded",
+          "Deleting": "Deleting",
+          "Normal": "Normal",
+          "RAID upgrading": "RAID upgrading",
+          "Rebuilding": "Rebuilding",
+          "Repairing": "Repairing",
+          "Replacing hard drive": "Replacing hard drive",
+          "Syncing": "Syncing",
+          "Upgrade": "Upgrade",
+          "Waiting for sync": "Waiting for sync",
+          "Warning": "Warning"
+        }
       },
       "pool_total_size": {
         "name": "Total Size"
@@ -368,10 +416,19 @@
         "name": "Disk Count"
       },
       "volume_status": {
-        "name": "Status"
+        "name": "Status",
+        "state": {
+          "Danger": "Danger",
+          "Faulty": "Faulty",
+          "Normal": "Normal",
+          "Warning": "Warning"
+        }
       },
       "volume_health": {
-        "name": "Health"
+        "name": "Health",
+        "state": {
+          "Normal": "Normal"
+        }
       },
       "volume_name": {
         "name": "Name"
@@ -416,13 +473,31 @@
         "name": "Utilization"
       },
       "disk_type": {
-        "name": "Type"
+        "name": "Type",
+        "state": {
+          "???": "???",
+          "HDD": "HDD",
+          "HDD (ext)": "HDD (ext)",
+          "M.2": "M.2",
+          "SSD": "SSD",
+          "SSD (ext)": "SSD (ext)",
+          "USB": "USB"
+        }
       },
       "disk_model": {
         "name": "Model"
       },
       "disk_interface_type": {
-        "name": "Interface Type"
+        "name": "Interface Type",
+        "state": {
+          "???": "???",
+          "HDD": "HDD",
+          "HDD (ext)": "HDD (ext)",
+          "M.2": "M.2",
+          "SSD": "SSD",
+          "SSD (ext)": "SSD (ext)",
+          "USB": "USB"
+        }
       },
       "disk_label": {
         "name": "Label"
@@ -446,7 +521,15 @@
         "name": "Used In"
       },
       "disk_status": {
-        "name": "Status"
+        "name": "Status",
+        "state": {
+          "Critical": "Critical",
+          "Failure": "Failure",
+          "Locked": "Locked",
+          "Normal": "Normal",
+          "Undetectable": "Undetectable",
+          "Warning": "Warning"
+        }
       },
       "disk_power_on_hours": {
         "name": "Power-On Hours"
@@ -516,6 +599,9 @@
       },
       "ram_total_size": {
         "name": "RAM Total Size"
+      },
+      "root_summary": {
+        "name": "{label} Summary"
       }
     },
     "button": {
@@ -564,61 +650,20 @@
         "name": "Backup Task"
       },
       "power_mode_select": {
-        "name": "Power Mode"
+        "name": "Power Mode",
+        "state": {
+          "Balanced": "Balanced",
+          "Energy Saving": "Energy Saving",
+          "High Performance": "High Performance"
+        }
       },
       "fan_mode_select": {
-        "name": "Fan Mode"
-      }
-    }
-  },
-  "entity_component": {
-    "_": {
-      "state": {
-        "???": "???",
-        "Adding hard drive": "Adding hard drive",
-        "Balanced": "Balanced",
-        "Corrupted": "Corrupted",
-        "Creating": "Creating",
-        "Critical": "Critical",
-        "Danger": "Danger",
-        "Data organizing": "Data organizing",
-        "Default": "Default",
-        "Degraded": "Degraded",
-        "Deleting": "Deleting",
-        "Energy Saving": "Energy Saving",
-        "Failure": "Failure",
-        "False": "False",
-        "Faulty": "Faulty",
-        "Full Power": "Full Power",
-        "Generic USB Device": "Generic USB Device",
-        "HDD": "HDD",
-        "HDD (ext)": "HDD (ext)",
-        "High Performance": "High Performance",
-        "Locked": "Locked",
-        "Normal": "Normal",
-        "Not tested": "Not tested",
-        "Off": "Off",
-        "On": "On",
-        "Quiet": "Quiet",
-        "RAID upgrading": "RAID upgrading",
-        "Rebuilding": "Rebuilding",
-        "Repairing": "Repairing",
-        "Replacing hard drive": "Replacing hard drive",
-        "SSD": "SSD",
-        "SSD (ext)": "SSD (ext)",
-        "Syncing": "Syncing",
-        "Test failed": "Test failed",
-        "Test interrupted": "Test interrupted",
-        "True": "True",
-        "USB": "USB",
-        "Undetectable": "Undetectable",
-        "Unsupported": "Unsupported",
-        "Upgrade": "Upgrade",
-        "Waiting for sync": "Waiting for sync",
-        "Warning": "Warning",
-        "default": "default",
-        "full power": "full power",
-        "quiet": "quiet"
+        "name": "Fan Mode",
+        "state": {
+          "Default": "Default",
+          "Full Power": "Full Power",
+          "Quiet": "Quiet"
+        }
       }
     }
   }

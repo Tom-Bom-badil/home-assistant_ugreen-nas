@@ -131,7 +131,11 @@
         "name": "UGOS 版本"
       },
       "update_available": {
-        "name": "可用更新"
+        "name": "可用更新",
+        "state": {
+          "False": "否",
+          "True": "是"
+        }
       },
       "nas_model": {
         "name": "NAS 型号"
@@ -161,7 +165,10 @@
         "name": "累计运行时长"
       },
       "server_status": {
-        "name": "服务器状态"
+        "name": "服务器状态",
+        "state": {
+          "Normal": "正常"
+        }
       },
       "system_status_code": {
         "name": "系统状态码"
@@ -218,13 +225,26 @@
         "name": "内存使用率（已用 GB）"
       },
       "fan_mode": {
-        "name": "风扇模式"
+        "name": "风扇模式",
+        "state": {
+          "default": "标准",
+          "full power": "全速",
+          "quiet": "静音"
+        }
       },
       "fan_status_overall": {
-        "name": "风扇状态（总览）"
+        "name": "风扇状态（总览）",
+        "state": {
+          "Normal": "正常"
+        }
       },
       "power_mode": {
-        "name": "电源模式"
+        "name": "电源模式",
+        "state": {
+          "Balanced": "均衡",
+          "Energy Saving": "节能",
+          "High Performance": "高性能"
+        }
       },
       "overall_lan_upload_raw": {
         "name": "整体网络上传（原始值）"
@@ -269,7 +289,10 @@
         "name": "{prefix_name} 厂商"
       },
       "usb_type": {
-        "name": "{prefix_name} 类型"
+        "name": "{prefix_name} 类型",
+        "state": {
+          "Generic USB Device": "通用 USB 设备"
+        }
       },
       "lan_mode": {
         "name": "{prefix_name} 模式"
@@ -332,13 +355,21 @@
         "name": "{prefix_name}"
       },
       "device_fan_status": {
-        "name": "{prefix_name} 状态"
+        "name": "{prefix_name} 状态",
+        "state": {
+          "Off": "关",
+          "On": "开"
+        }
       },
       "cpu_fan": {
         "name": "CPU 风扇"
       },
       "cpu_fan_status": {
-        "name": "CPU 风扇状态"
+        "name": "CPU 风扇状态",
+        "state": {
+          "Off": "关",
+          "On": "开"
+        }
       },
       "pool_name": {
         "name": "名称"
@@ -350,7 +381,24 @@
         "name": "级别"
       },
       "pool_status": {
-        "name": "状态"
+        "name": "状态",
+        "state": {
+          "Adding hard drive": "添加硬盘中",
+          "Corrupted": "已损坏",
+          "Creating": "创建中",
+          "Data organizing": "数据重组中",
+          "Degraded": "降级",
+          "Deleting": "删除中",
+          "Normal": "正常",
+          "RAID upgrading": "RAID 升级中",
+          "Rebuilding": "重建中",
+          "Repairing": "修复中",
+          "Replacing hard drive": "更换硬盘中",
+          "Syncing": "同步中",
+          "Upgrade": "升级",
+          "Waiting for sync": "等待同步",
+          "Warning": "警告"
+        }
       },
       "pool_total_size": {
         "name": "总容量"
@@ -368,10 +416,19 @@
         "name": "磁盘数量"
       },
       "volume_status": {
-        "name": "状态"
+        "name": "状态",
+        "state": {
+          "Danger": "危险",
+          "Faulty": "故障",
+          "Normal": "正常",
+          "Warning": "警告"
+        }
       },
       "volume_health": {
-        "name": "健康状态"
+        "name": "健康状态",
+        "state": {
+          "Normal": "正常"
+        }
       },
       "volume_name": {
         "name": "名称"
@@ -416,13 +473,31 @@
         "name": "使用率"
       },
       "disk_type": {
-        "name": "类型"
+        "name": "类型",
+        "state": {
+          "???": "未知",
+          "HDD": "机械硬盘",
+          "HDD (ext)": "外接机械硬盘",
+          "M.2": "M.2",
+          "SSD": "固态硬盘",
+          "SSD (ext)": "外接固态硬盘",
+          "USB": "USB"
+        }
       },
       "disk_model": {
         "name": "型号"
       },
       "disk_interface_type": {
-        "name": "接口类型"
+        "name": "接口类型",
+        "state": {
+          "???": "未知",
+          "HDD": "机械硬盘",
+          "HDD (ext)": "外接机械硬盘",
+          "M.2": "M.2",
+          "SSD": "固态硬盘",
+          "SSD (ext)": "外接固态硬盘",
+          "USB": "USB"
+        }
       },
       "disk_label": {
         "name": "标签"
@@ -446,7 +521,15 @@
         "name": "使用位置"
       },
       "disk_status": {
-        "name": "状态"
+        "name": "状态",
+        "state": {
+          "Critical": "严重",
+          "Failure": "失效",
+          "Locked": "已锁定",
+          "Normal": "正常",
+          "Undetectable": "无法识别",
+          "Warning": "警告"
+        }
       },
       "disk_power_on_hours": {
         "name": "通电时长"
@@ -516,6 +599,9 @@
       },
       "ram_total_size": {
         "name": "内存总容量"
+      },
+      "root_summary": {
+        "name": "{label} 概要"
       }
     },
     "button": {
@@ -564,61 +650,20 @@
         "name": "备份任务"
       },
       "power_mode_select": {
-        "name": "电源模式"
+        "name": "电源模式",
+        "state": {
+          "Balanced": "均衡",
+          "Energy Saving": "节能",
+          "High Performance": "高性能"
+        }
       },
       "fan_mode_select": {
-        "name": "风扇模式"
-      }
-    }
-  },
-  "entity_component": {
-    "_": {
-      "state": {
-        "???": "未知",
-        "Adding hard drive": "添加硬盘中",
-        "Balanced": "均衡",
-        "Corrupted": "已损坏",
-        "Creating": "创建中",
-        "Critical": "严重",
-        "Danger": "危险",
-        "Data organizing": "数据重组中",
-        "Default": "标准",
-        "Degraded": "降级",
-        "Deleting": "删除中",
-        "Energy Saving": "节能",
-        "Failure": "失效",
-        "False": "否",
-        "Faulty": "故障",
-        "Full Power": "全速",
-        "Generic USB Device": "通用 USB 设备",
-        "HDD": "机械硬盘",
-        "HDD (ext)": "外接机械硬盘",
-        "High Performance": "高性能",
-        "Locked": "已锁定",
-        "Normal": "正常",
-        "Not tested": "未检测",
-        "Off": "关",
-        "On": "开",
-        "Quiet": "静音",
-        "RAID upgrading": "RAID 升级中",
-        "Rebuilding": "重建中",
-        "Repairing": "修复中",
-        "Replacing hard drive": "更换硬盘中",
-        "SSD": "固态硬盘",
-        "SSD (ext)": "外接固态硬盘",
-        "Syncing": "同步中",
-        "Test failed": "检测失败",
-        "Test interrupted": "检测中断",
-        "True": "是",
-        "USB": "USB",
-        "Undetectable": "无法识别",
-        "Unsupported": "不支持",
-        "Upgrade": "升级",
-        "Waiting for sync": "等待同步",
-        "Warning": "警告",
-        "default": "标准",
-        "full power": "全速",
-        "quiet": "静音"
+        "name": "风扇模式",
+        "state": {
+          "Default": "标准",
+          "Full Power": "全速",
+          "Quiet": "静音"
+        }
       }
     }
   }
