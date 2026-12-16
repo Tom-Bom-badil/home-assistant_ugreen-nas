@@ -570,5 +570,56 @@
         "name": "Fan Mode"
       }
     }
+  },
+  "entity_component": {
+    "_": {
+      "state": {
+        "???": "???",
+        "Adding hard drive": "Adding hard drive",
+        "Balanced": "Balanced",
+        "Corrupted": "Corrupted",
+        "Creating": "Creating",
+        "Critical": "Critical",
+        "Danger": "Danger",
+        "Data organizing": "Data organizing",
+        "Default": "Default",
+        "Degraded": "Degraded",
+        "Deleting": "Deleting",
+        "Energy Saving": "Energy Saving",
+        "Failure": "Failure",
+        "False": "False",
+        "Faulty": "Faulty",
+        "Full Power": "Full Power",
+        "Generic USB Device": "Generic USB Device",
+        "HDD": "HDD",
+        "HDD (ext)": "HDD (ext)",
+        "High Performance": "High Performance",
+        "Locked": "Locked",
+        "Normal": "Normal",
+        "Not tested": "Not tested",
+        "Off": "Off",
+        "On": "On",
+        "Quiet": "Quiet",
+        "RAID upgrading": "RAID upgrading",
+        "Rebuilding": "Rebuilding",
+        "Repairing": "Repairing",
+        "Replacing hard drive": "Replacing hard drive",
+        "SSD": "SSD",
+        "SSD (ext)": "SSD (ext)",
+        "Syncing": "Syncing",
+        "Test failed": "Test failed",
+        "Test interrupted": "Test interrupted",
+        "True": "True",
+        "USB": "USB",
+        "Undetectable": "Undetectable",
+        "Unsupported": "Unsupported",
+        "Upgrade": "Upgrade",
+        "Waiting for sync": "Waiting for sync",
+        "Warning": "Warning",
+        "default": "default",
+        "full power": "full power",
+        "quiet": "quiet"
+      }
+    }
   }
 }
