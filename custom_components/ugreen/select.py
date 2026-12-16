@@ -13,6 +13,7 @@ from homeassistant.util import slugify
 from .api import UgreenApiClient
 from .device_info import build_device_info
 from .entities import BACKUP_TASK_SELECT_ENTITY
+from .utils import apply_translated_entity_name
 from .const import (
     CONF_DASHBOARD_DISK_COLUMNS,
     CONF_DASHBOARD_IMAGE_FILE,
@@ -187,10 +188,11 @@ class UgreenBackupTaskSelect(CoordinatorEntity, RestoreEntity, SelectEntity):
         self._selected_key = ""
 
         description = BACKUP_TASK_SELECT_ENTITY
-        self._attr_name = f"{_get_entry_label(entry)} {description.name}"
+        full_name = f"{_get_entry_label(entry)} {description.name}"
         self.entity_id = async_generate_entity_id(
-            "select.{}", self._attr_name, hass=self.hass
+            "select.{}", full_name, hass=self.hass
         )
+        apply_translated_entity_name(self, description, full_name)
         self._attr_unique_id = f"{entry.entry_id}_{description.key}"
         self._attr_icon = description.icon
         self._attr_device_info = build_device_info(hass, entry.entry_id, description.key)
@@ -449,6 +451,9 @@ class UgreenLovelaceDeviceSelect(CoordinatorEntity, RestoreEntity, SelectEntity)
 class UgreenPowerModeSelect(CoordinatorEntity, SelectEntity):
     """Select for triggering power mode buttons."""
 
+    _attr_has_entity_name = True
+    _attr_translation_key = "power_mode_select"
+
     def __init__(
         self,
         hass: HomeAssistant,
@@ -459,9 +464,9 @@ class UgreenPowerModeSelect(CoordinatorEntity, SelectEntity):
         self.hass = hass
         self._entry = entry
         self._current: str | None = None
-        self._attr_name = f"{_get_entry_label(entry)} Power Mode"
+        full_name = f"{_get_entry_label(entry)} Power Mode"
         self.entity_id = async_generate_entity_id(
-            "select.{}", self._attr_name, hass=self.hass
+            "select.{}", full_name, hass=self.hass
         )
         self._attr_unique_id = f"{entry.entry_id}_power_mode_select"
         self._attr_icon = "mdi:speedometer"
@@ -511,6 +516,9 @@ class UgreenPowerModeSelect(CoordinatorEntity, SelectEntity):
 class UgreenFanModeSelect(CoordinatorEntity, SelectEntity):
     """Select for triggering fan mode buttons."""
 
+    _attr_has_entity_name = True
+    _attr_translation_key = "fan_mode_select"
+
     def __init__(
         self,
         hass: HomeAssistant,
@@ -522,9 +530,9 @@ class UgreenFanModeSelect(CoordinatorEntity, SelectEntity):
         self._entry = entry
         self._current: str | None = None
 
-        self._attr_name = f"{_get_entry_label(entry)} Fan Mode"
+        full_name = f"{_get_entry_label(entry)} Fan Mode"
         self.entity_id = async_generate_entity_id(
-            "select.{}", self._attr_name, hass=self.hass
+            "select.{}", full_name, hass=self.hass
         )
         self._attr_unique_id = f"{entry.entry_id}_fan_mode_select"
         self._attr_icon = "mdi:fan"

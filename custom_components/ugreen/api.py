@@ -1132,6 +1132,7 @@ class UgreenApiClient:
                     description=EntityDescription(
                         key="ram_total_size",
                         name="RAM Total Size",
+                        translation_key="ram_total_size",
                         icon="mdi:memory",
                         unit_of_measurement=UnitOfInformation.BYTES,
                     ),

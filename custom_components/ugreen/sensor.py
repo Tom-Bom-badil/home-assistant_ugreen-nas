@@ -26,6 +26,7 @@ from .const import DOMAIN, DEFAULT_ENTITY_PREFIX, UGOS_FIRMWARE_LANGUAGES
 from .device_info import build_device_info
 from .entities import UgreenBackupTaskEntity, UgreenEntity
 from .utils import (
+    apply_translated_entity_name,
     determine_unit,
     format_sensor_value,
     format_unix_timestamp,
@@ -631,8 +632,9 @@ class UgreenNasSensor(CoordinatorEntity, SensorEntity):
         self._key = endpoint.description.key
         self._nas_device_id = hass.data[DOMAIN][self._entry_id].get("nas_device_id", "")
         entity_prefix = _get_entity_prefix(hass, entry_id)
-        self._attr_name = f"{entity_prefix} {endpoint.description.name}"
-        self.entity_id = async_generate_entity_id("sensor.{}", self._attr_name, hass=self.hass)
+        full_name = f"{entity_prefix} {endpoint.description.name}"
+        self.entity_id = async_generate_entity_id("sensor.{}", full_name, hass=self.hass)
+        apply_translated_entity_name(self, endpoint.description, full_name)
         self._attr_unique_id = f"{entry_id}_{endpoint.description.key}"
         self._attr_icon = endpoint.description.icon
         self._attr_state_class, self._attr_device_class = _get_statistics_meta(endpoint)

@@ -5,7 +5,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.entity import async_generate_entity_id
+from homeassistant.helpers.entity import EntityDescription, async_generate_entity_id
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator
 
@@ -13,6 +13,7 @@ from .api import UgreenApiClient
 from .const import BACKUP_ENTITY_CATEGORY, CONF_STANDALONE_DISKS, DEFAULT_ENTITY_PREFIX, DOMAIN
 from .device_info import build_device_info
 from .entities import BACKUP_TASK_ACTION_ENTITIES, UgreenEntity
+from .utils import apply_translated_entity_name
 
 
 _LOGGER = logging.getLogger(__name__)
@@ -88,10 +89,11 @@ class UgreenNasGenericButton(CoordinatorEntity, ButtonEntity):
         self._key = endpoint.description.key
 
         entity_prefix = _get_entity_prefix(hass, entry_id)
-        self._attr_name = f"{entity_prefix} {endpoint.description.name}"
+        full_name = f"{entity_prefix} {endpoint.description.name}"
         self.entity_id = async_generate_entity_id(
-            "button.{}", self._attr_name, hass=self.hass
+            "button.{}", full_name, hass=self.hass
         )
+        apply_translated_entity_name(self, endpoint.description, full_name)
         self._attr_unique_id = f"{entry_id}_{self._key}"
         self._attr_icon = endpoint.description.icon
         self._attr_device_info = build_device_info(hass, entry_id, self._key)
@@ -163,12 +165,17 @@ class UgreenNasStandaloneDiskAdoptButton(CoordinatorEntity, ButtonEntity):
         self._api = api
         self._key = "detect_stand_alone_disks"
 
-        self._attr_name = (
+        full_name = (
             f"{_get_entity_prefix(hass, entry.entry_id)} "
             "Stand-alone disks: Adopt"
         )
         self.entity_id = async_generate_entity_id(
-            "button.{}", self._attr_name, hass=self.hass
+            "button.{}", full_name, hass=self.hass
+        )
+        apply_translated_entity_name(
+            self,
+            EntityDescription(key=self._key, translation_key="stand_alone_disks_adopt"),
+            full_name,
         )
         self._attr_unique_id = f"{entry.entry_id}_{self._key}"
         self._attr_icon = "mdi:harddisk-plus"
@@ -238,12 +245,21 @@ class UgreenNasStandaloneDiskForgetButton(CoordinatorEntity, ButtonEntity):
         self._disk_number = disk_number
         self._key = f"standalone_disk{disk_number}_forget"
 
-        self._attr_name = (
+        full_name = (
             f"{_get_entity_prefix(hass, entry.entry_id)} "
             f"(Stand-alone Disk {disk_number}) Forget"
         )
         self.entity_id = async_generate_entity_id(
-            "button.{}", self._attr_name, hass=self.hass
+            "button.{}", full_name, hass=self.hass
+        )
+        apply_translated_entity_name(
+            self,
+            EntityDescription(
+                key=self._key,
+                translation_key="stand_alone_disks_forget",
+                translation_placeholders={"disk_number": str(disk_number)},
+            ),
+            full_name,
         )
         self._attr_unique_id = f"{entry.entry_id}_{self._key}"
         self._attr_icon = "mdi:harddisk-remove"
@@ -350,10 +366,11 @@ class UgreenNasBackupTaskActionButton(CoordinatorEntity, ButtonEntity):
         description = BACKUP_TASK_ACTION_ENTITIES[action]
         self._key = description.key
 
-        self._attr_name = f"{_get_entity_prefix(hass, entry.entry_id)} {description.name}"
+        full_name = f"{_get_entity_prefix(hass, entry.entry_id)} {description.name}"
         self.entity_id = async_generate_entity_id(
-            "button.{}", self._attr_name, hass=self.hass
+            "button.{}", full_name, hass=self.hass
         )
+        apply_translated_entity_name(self, description, full_name)
         self._attr_unique_id = f"{entry.entry_id}_{self._key}"
         self._attr_icon = description.icon
         self._attr_device_info = build_device_info(hass, entry.entry_id, self._key)
@@ -458,9 +475,14 @@ class UgreenNasWakeOnLanButton(CoordinatorEntity, ButtonEntity):
         self._key = "power_action_wake_up"
 
         entity_prefix = _get_entity_prefix(hass, entry_id)
-        self._attr_name = f"{entity_prefix} Power Action: Wake Up"
+        full_name = f"{entity_prefix} Power Action: Wake Up"
         self.entity_id = async_generate_entity_id(
-            "button.{}", self._attr_name, hass=self.hass
+            "button.{}", full_name, hass=self.hass
+        )
+        apply_translated_entity_name(
+            self,
+            EntityDescription(key=self._key, translation_key="power_action_wake_up"),
+            full_name,
         )
         self._attr_unique_id = f"{entry_id}_power_action_wake_up"
         self._attr_icon = "mdi:power"

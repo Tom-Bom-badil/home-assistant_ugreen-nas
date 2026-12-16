@@ -112,5 +112,463 @@
       "invalid_auth": "Connection error or invalid credentials. Please check network and user settings.",
       "invalid_otp": "Registration failed. The code may have expired or been mistyped. Try a fresh code."
     }
+  },
+  "entity": {
+    "sensor": {
+      "show_connections_of_all_users": {
+        "name": "Show Connections of All Users"
+      },
+      "nas_type": {
+        "name": "NAS Type"
+      },
+      "nas_owner": {
+        "name": "NAS Owner"
+      },
+      "nas_name": {
+        "name": "NAS Name"
+      },
+      "ugos_version": {
+        "name": "UGOS Version"
+      },
+      "update_available": {
+        "name": "Update Available"
+      },
+      "nas_model": {
+        "name": "NAS Model"
+      },
+      "nas_serial": {
+        "name": "NAS Serial"
+      },
+      "cpu_model": {
+        "name": "CPU Model"
+      },
+      "cpu_speed": {
+        "name": "CPU Speed"
+      },
+      "cpu_cores": {
+        "name": "CPU Cores"
+      },
+      "cpu_threads": {
+        "name": "CPU Threads"
+      },
+      "last_boot": {
+        "name": "Last Boot"
+      },
+      "last_boot_timestamp": {
+        "name": "Last Boot Timestamp"
+      },
+      "total_runtime": {
+        "name": "Total Runtime"
+      },
+      "server_status": {
+        "name": "Server Status"
+      },
+      "system_status_code": {
+        "name": "System Status Code"
+      },
+      "cpu_temperature_status": {
+        "name": "CPU Temperature Status"
+      },
+      "temperature_status_code": {
+        "name": "Temperature Status Code"
+      },
+      "temperature_message": {
+        "name": "Temperature Message"
+      },
+      "system_message": {
+        "name": "System Message"
+      },
+      "cpu_usage": {
+        "name": "CPU Usage"
+      },
+      "cpu_temperature": {
+        "name": "CPU Temperature"
+      },
+      "gpu_usage": {
+        "name": "GPU Usage"
+      },
+      "gpu_temperature": {
+        "name": "GPU Temperature"
+      },
+      "npu_usage": {
+        "name": "NPU Usage"
+      },
+      "vpu_encode": {
+        "name": "VPU Encode"
+      },
+      "vpu_decode": {
+        "name": "VPU Decode"
+      },
+      "ram_usage": {
+        "name": "RAM Usage"
+      },
+      "ram_usage_usable_ram": {
+        "name": "RAM Usage (Usable RAM)"
+      },
+      "ram_usage_free_ram": {
+        "name": "RAM Usage (Free RAM)"
+      },
+      "ram_usage_cache": {
+        "name": "RAM Usage (Cache)"
+      },
+      "ram_usage_shared_mem": {
+        "name": "RAM Usage (Shared Mem)"
+      },
+      "ram_usage_used_gb": {
+        "name": "RAM Usage (Used GB)"
+      },
+      "fan_mode": {
+        "name": "Fan Mode"
+      },
+      "fan_status_overall": {
+        "name": "Fan Status (overall)"
+      },
+      "power_mode": {
+        "name": "Power Mode"
+      },
+      "overall_lan_upload_raw": {
+        "name": "Overall LAN Upload (raw)"
+      },
+      "overall_lan_upload": {
+        "name": "Overall LAN Upload"
+      },
+      "overall_lan_download_raw": {
+        "name": "Overall LAN Download (raw)"
+      },
+      "overall_lan_download": {
+        "name": "Overall LAN Download"
+      },
+      "overall_disk_read_rate_raw": {
+        "name": "Overall Disk Read Rate (raw)"
+      },
+      "overall_disk_read_rate": {
+        "name": "Overall Disk Read Rate"
+      },
+      "overall_disk_write_rate_raw": {
+        "name": "Overall Disk Write Rate (raw)"
+      },
+      "overall_disk_write_rate": {
+        "name": "Overall Disk Write Rate"
+      },
+      "overall_volume_read_rate_raw": {
+        "name": "Overall Volume Read Rate (raw)"
+      },
+      "overall_volume_read_rate": {
+        "name": "Overall Volume Read Rate"
+      },
+      "overall_volume_write_rate_raw": {
+        "name": "Overall Volume Write Rate (raw)"
+      },
+      "overall_volume_write_rate": {
+        "name": "Overall Volume Write Rate"
+      },
+      "usb_model": {
+        "name": "{prefix_name} Model"
+      },
+      "usb_vendor": {
+        "name": "{prefix_name} Vendor"
+      },
+      "usb_type": {
+        "name": "{prefix_name} Type"
+      },
+      "lan_mode": {
+        "name": "{prefix_name} Mode"
+      },
+      "lan_ip": {
+        "name": "{prefix_name} IP"
+      },
+      "lan_mac": {
+        "name": "{prefix_name} MAC"
+      },
+      "lan_speed": {
+        "name": "{prefix_name} Speed"
+      },
+      "lan_mtu": {
+        "name": "{prefix_name} MTU"
+      },
+      "lan_netmask": {
+        "name": "{prefix_name} Netmask"
+      },
+      "lan_gateway": {
+        "name": "{prefix_name} Gateway"
+      },
+      "lan_dns_server": {
+        "name": "{prefix_name} DNS Server"
+      },
+      "lan_status_upload_raw": {
+        "name": "{prefix_name} Upload (raw)"
+      },
+      "lan_status_download_raw": {
+        "name": "{prefix_name} Download (raw)"
+      },
+      "lan_status_upload": {
+        "name": "{prefix_name} Upload"
+      },
+      "lan_status_download": {
+        "name": "{prefix_name} Download"
+      },
+      "ram_model": {
+        "name": "{prefix_name} Model"
+      },
+      "ram_manufacturer": {
+        "name": "{prefix_name} Manufacturer"
+      },
+      "ram_size": {
+        "name": "{prefix_name} Size"
+      },
+      "ram_speed": {
+        "name": "{prefix_name} Speed"
+      },
+      "ups_model": {
+        "name": "{prefix_name} Model"
+      },
+      "ups_vendor": {
+        "name": "{prefix_name} Vendor"
+      },
+      "ups_power_remaining": {
+        "name": "{prefix_name} Power Remaining"
+      },
+      "device_fan": {
+        "name": "{prefix_name}"
+      },
+      "device_fan_status": {
+        "name": "{prefix_name} Status"
+      },
+      "cpu_fan": {
+        "name": "CPU Fan"
+      },
+      "cpu_fan_status": {
+        "name": "CPU Fan Status"
+      },
+      "pool_name": {
+        "name": "Name"
+      },
+      "pool_label": {
+        "name": "Label"
+      },
+      "pool_level": {
+        "name": "Level"
+      },
+      "pool_status": {
+        "name": "Status"
+      },
+      "pool_total_size": {
+        "name": "Total Size"
+      },
+      "pool_used_size": {
+        "name": "Used Size"
+      },
+      "pool_free_size": {
+        "name": "Free Size"
+      },
+      "pool_available_size": {
+        "name": "Available Size"
+      },
+      "pool_disk_count": {
+        "name": "Disk Count"
+      },
+      "volume_status": {
+        "name": "Status"
+      },
+      "volume_health": {
+        "name": "Health"
+      },
+      "volume_name": {
+        "name": "Name"
+      },
+      "volume_label": {
+        "name": "Label"
+      },
+      "volume_on_pool": {
+        "name": "On Pool"
+      },
+      "volume_total_size": {
+        "name": "Total Size"
+      },
+      "volume_total_size_raw": {
+        "name": "Total Size (raw)"
+      },
+      "volume_used_size": {
+        "name": "Used Size"
+      },
+      "volume_used_size_raw": {
+        "name": "Used Size (raw)"
+      },
+      "volume_available_size": {
+        "name": "Available Size"
+      },
+      "volume_available_size_raw": {
+        "name": "Available Size (raw)"
+      },
+      "volume_has_cache": {
+        "name": "Has Cache"
+      },
+      "volume_filesystem": {
+        "name": "Filesystem"
+      },
+      "volume_status_read_iops": {
+        "name": "Read IOPS"
+      },
+      "volume_status_write_iops": {
+        "name": "Write IOPS"
+      },
+      "volume_status_utilization": {
+        "name": "Utilization"
+      },
+      "disk_type": {
+        "name": "Type"
+      },
+      "disk_model": {
+        "name": "Model"
+      },
+      "disk_interface_type": {
+        "name": "Interface Type"
+      },
+      "disk_label": {
+        "name": "Label"
+      },
+      "disk_serial": {
+        "name": "Serial"
+      },
+      "disk_size": {
+        "name": "Size"
+      },
+      "disk_name": {
+        "name": "Name"
+      },
+      "disk_device": {
+        "name": "Device"
+      },
+      "disk_slot": {
+        "name": "Slot"
+      },
+      "disk_used_in": {
+        "name": "Used In"
+      },
+      "disk_status": {
+        "name": "Status"
+      },
+      "disk_power_on_hours": {
+        "name": "Power-On Hours"
+      },
+      "disk_brand": {
+        "name": "Brand"
+      },
+      "disk_details_firmware": {
+        "name": "Firmware"
+      },
+      "disk_details_power_on_count": {
+        "name": "Power-On Count"
+      },
+      "disk_details_temperature": {
+        "name": "Temperature"
+      },
+      "disk_details_read_rate_raw": {
+        "name": "Read Rate (raw)"
+      },
+      "disk_details_read_rate": {
+        "name": "Read Rate"
+      },
+      "disk_details_write_rate_raw": {
+        "name": "Write Rate (raw)"
+      },
+      "disk_details_write_rate": {
+        "name": "Write Rate"
+      },
+      "disk_details_read_iops": {
+        "name": "Read IOPS"
+      },
+      "disk_details_write_iops": {
+        "name": "Write IOPS"
+      },
+      "disk_details_utilization": {
+        "name": "Utilization"
+      },
+      "disk_details_sleep_state": {
+        "name": "Sleep State"
+      },
+      "cache_label": {
+        "name": "Label"
+      },
+      "cache_level": {
+        "name": "Level"
+      },
+      "cache_status": {
+        "name": "Status"
+      },
+      "cache_total_size": {
+        "name": "Total Size"
+      },
+      "cache_free_size": {
+        "name": "Free Size"
+      },
+      "cache_disk_count": {
+        "name": "Disk Count"
+      },
+      "cache_mode": {
+        "name": "Mode"
+      },
+      "cache_hit_rate": {
+        "name": "Hit Rate"
+      },
+      "cache_used_cache_size": {
+        "name": "Used Cache Size"
+      },
+      "ram_total_size": {
+        "name": "RAM Total Size"
+      }
+    },
+    "button": {
+      "backup_start": {
+        "name": "Backup: Start"
+      },
+      "backup_stop": {
+        "name": "Backup: Stop"
+      },
+      "power_action_shutdown": {
+        "name": "Power Action: Shutdown"
+      },
+      "power_action_reboot": {
+        "name": "Power Action: Reboot"
+      },
+      "fan_mode_quiet": {
+        "name": "Fan Mode: Quiet"
+      },
+      "fan_mode_default": {
+        "name": "Fan Mode: Default"
+      },
+      "fan_mode_full_power": {
+        "name": "Fan Mode: Full Power"
+      },
+      "power_mode_high_performance": {
+        "name": "Power Mode: High Performance"
+      },
+      "power_mode_balanced": {
+        "name": "Power Mode: Balanced"
+      },
+      "power_mode_energy_saving": {
+        "name": "Power Mode: Energy Saving"
+      },
+      "power_action_wake_up": {
+        "name": "Power Action: Wake Up"
+      },
+      "stand_alone_disks_adopt": {
+        "name": "Stand-alone disks: Adopt"
+      },
+      "stand_alone_disks_forget": {
+        "name": "(Stand-alone Disk {disk_number}) Forget"
+      }
+    },
+    "select": {
+      "backup_task": {
+        "name": "Backup Task"
+      },
+      "power_mode_select": {
+        "name": "Power Mode"
+      },
+      "fan_mode_select": {
+        "name": "Fan Mode"
+      }
+    }
   }
 }
