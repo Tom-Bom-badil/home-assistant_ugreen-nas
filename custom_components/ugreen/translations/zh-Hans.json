@@ -283,13 +283,13 @@
         "name": "整体存储卷写入速率"
       },
       "usb_model": {
-        "name": "{prefix_name} 型号"
+        "name": "USB 设备{index} 型号"
       },
       "usb_vendor": {
-        "name": "{prefix_name} 厂商"
+        "name": "USB 设备{index} 厂商"
       },
       "usb_type": {
-        "name": "{prefix_name} 类型",
+        "name": "USB 设备{index} 类型",
         "state": {
           "Generic USB Device": "通用 USB 设备"
         }
@@ -331,16 +331,16 @@
         "name": "{prefix_name} 下载"
       },
       "ram_model": {
-        "name": "{prefix_name} 型号"
+        "name": "内存条{index} 型号"
       },
       "ram_manufacturer": {
-        "name": "{prefix_name} 制造商"
+        "name": "内存条{index} 制造商"
       },
       "ram_size": {
-        "name": "{prefix_name} 容量"
+        "name": "内存条{index} 容量"
       },
       "ram_speed": {
-        "name": "{prefix_name} 速率"
+        "name": "内存条{index} 速率"
       },
       "ups_model": {
         "name": "{prefix_name} 型号"
@@ -352,10 +352,10 @@
         "name": "{prefix_name} 剩余电量"
       },
       "device_fan": {
-        "name": "{prefix_name}"
+        "name": "风扇{index}"
       },
       "device_fan_status": {
-        "name": "{prefix_name} 状态",
+        "name": "风扇{index} 状态",
         "state": {
           "Off": "关",
           "On": "开"
@@ -476,11 +476,11 @@
         "name": "类型",
         "state": {
           "???": "未知",
-          "HDD": "机械硬盘",
-          "HDD (ext)": "外接机械硬盘",
+          "HDD": "HDD",
+          "HDD (ext)": "外接 HDD",
           "M.2": "M.2",
-          "SSD": "固态硬盘",
-          "SSD (ext)": "外接固态硬盘",
+          "SSD": "SSD",
+          "SSD (ext)": "外接 SSD",
           "USB": "USB"
         }
       },
@@ -491,11 +491,11 @@
         "name": "接口类型",
         "state": {
           "???": "未知",
-          "HDD": "机械硬盘",
-          "HDD (ext)": "外接机械硬盘",
+          "HDD": "HDD",
+          "HDD (ext)": "外接 HDD",
           "M.2": "M.2",
-          "SSD": "固态硬盘",
-          "SSD (ext)": "外接固态硬盘",
+          "SSD": "SSD",
+          "SSD (ext)": "外接 SSD",
           "USB": "USB"
         }
       },
@@ -600,7 +600,22 @@
       "ram_total_size": {
         "name": "内存总容量"
       },
-      "root_summary": {
+      "root_summary_pool": {
+        "name": "存储池 {number} 概要"
+      },
+      "root_summary_volume": {
+        "name": "存储卷 {number} 概要"
+      },
+      "root_summary_disk": {
+        "name": "磁盘 {number} 概要"
+      },
+      "root_summary_cache": {
+        "name": "缓存 {number} 概要"
+      },
+      "root_summary_cache_disk": {
+        "name": "缓存磁盘 {number} 概要"
+      },
+      "root_summary_labeled": {
         "name": "{label} 概要"
       }
     },

@@ -283,13 +283,13 @@
         "name": "Overall Volume Write Rate"
       },
       "usb_model": {
-        "name": "{prefix_name} Model"
+        "name": "USB Device{index} Model"
       },
       "usb_vendor": {
-        "name": "{prefix_name} Vendor"
+        "name": "USB Device{index} Vendor"
       },
       "usb_type": {
-        "name": "{prefix_name} Type",
+        "name": "USB Device{index} Type",
         "state": {
           "Generic USB Device": "Generic USB Device"
         }
@@ -331,16 +331,16 @@
         "name": "{prefix_name} Download"
       },
       "ram_model": {
-        "name": "{prefix_name} Model"
+        "name": "RAM Module{index} Model"
       },
       "ram_manufacturer": {
-        "name": "{prefix_name} Manufacturer"
+        "name": "RAM Module{index} Manufacturer"
       },
       "ram_size": {
-        "name": "{prefix_name} Size"
+        "name": "RAM Module{index} Size"
       },
       "ram_speed": {
-        "name": "{prefix_name} Speed"
+        "name": "RAM Module{index} Speed"
       },
       "ups_model": {
         "name": "{prefix_name} Model"
@@ -352,10 +352,10 @@
         "name": "{prefix_name} Power Remaining"
       },
       "device_fan": {
-        "name": "{prefix_name}"
+        "name": "Device Fan{index}"
       },
       "device_fan_status": {
-        "name": "{prefix_name} Status",
+        "name": "Device Fan{index} Status",
         "state": {
           "Off": "Off",
           "On": "On"
@@ -600,7 +600,22 @@
       "ram_total_size": {
         "name": "RAM Total Size"
       },
-      "root_summary": {
+      "root_summary_pool": {
+        "name": "Pool {number} Summary"
+      },
+      "root_summary_volume": {
+        "name": "Volume {number} Summary"
+      },
+      "root_summary_disk": {
+        "name": "Disk {number} Summary"
+      },
+      "root_summary_cache": {
+        "name": "Cache {number} Summary"
+      },
+      "root_summary_cache_disk": {
+        "name": "Cache Disk {number} Summary"
+      },
+      "root_summary_labeled": {
         "name": "{label} Summary"
       }
     },

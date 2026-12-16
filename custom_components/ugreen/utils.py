@@ -412,7 +412,12 @@ async def get_entity_data_from_api(
 def apply_templates(templates: Iterable[UgreenEntity], **fmt: Any) -> List[UgreenEntity]:
     """Create UgreenEntity objects by filling placeholders in templates.
     Supported placeholders: {prefix_key}, {prefix_name}, {i}, {endpoint}, {category}, {series_index}
-    Also supported: Simple arithmetics with +/-: {series_index}-1, {series_index}+1"""
+    Also supported: Simple arithmetics with +/-: {series_index}-1, {series_index}+1
+
+    For translations, {prefix_name} is handed over as a placeholder as well. Translations
+    may use {index} instead, which already contains the leading separator (" 2") or is
+    empty for single-instance groups, so translations can drop the technical group name
+    ("RAM Module 2 Model" -> "内存条 2 型号")."""
     entities: List[UgreenEntity] = []
     for t in templates:
         filled_name = (
@@ -420,17 +425,18 @@ def apply_templates(templates: Iterable[UgreenEntity], **fmt: Any) -> List[Ugree
             if isinstance(t.description.name, str)
             else t.description.name
         )
+        placeholders: dict[str, str] | None = None
+        if t.description.translation_key and isinstance(t.description.name, str):
+            if "{prefix_name}" in t.description.name or "{index}" in t.description.name:
+                placeholders = {
+                    "prefix_name": str(fmt.get("prefix_name", "")),
+                    "index": str(fmt.get("index", "")),
+                }
         desc = EntityDescription(
             key=t.description.key.format(**fmt),
             name=filled_name,
             translation_key=t.description.translation_key,
-            translation_placeholders=(
-                {"prefix_name": str(fmt.get("prefix_name", ""))}
-                if t.description.translation_key
-                and isinstance(t.description.name, str)
-                and "{prefix_name}" in t.description.name
-                else None
-            ),
+            translation_placeholders=placeholders,
             icon=t.description.icon,
             unit_of_measurement=t.description.unit_of_measurement,
         )
@@ -490,6 +496,7 @@ async def make_entities(
             series_index=idx_num,
             prefix_key=prefix_key,
             prefix_name=prefix_name,
+            index=f" {idx_txt}" if idx_txt else "",
             endpoint=endpoint,
             category=category,
         ))
