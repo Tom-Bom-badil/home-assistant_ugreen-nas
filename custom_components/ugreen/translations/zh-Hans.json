@@ -601,22 +601,160 @@
         "name": "内存总容量"
       },
       "root_summary_pool": {
-        "name": "存储池 {number} 概要"
+        "name": "存储池 {number} 概要",
+        "state": {
+          "Adding hard drive": "添加硬盘中",
+          "Corrupted": "已损坏",
+          "Creating": "创建中",
+          "Critical": "严重",
+          "Danger": "危险",
+          "Data organizing": "数据重组中",
+          "Degraded": "降级",
+          "Deleting": "删除中",
+          "Failure": "失效",
+          "Faulty": "故障",
+          "Locked": "已锁定",
+          "Normal": "正常",
+          "RAID upgrading": "RAID 升级中",
+          "Rebuilding": "重建中",
+          "Repairing": "修复中",
+          "Replacing hard drive": "更换硬盘中",
+          "Syncing": "同步中",
+          "Undetectable": "无法识别",
+          "Upgrade": "升级",
+          "Waiting for sync": "等待同步",
+          "Warning": "警告"
+        }
       },
       "root_summary_volume": {
-        "name": "存储卷 {number} 概要"
+        "name": "存储卷 {number} 概要",
+        "state": {
+          "Adding hard drive": "添加硬盘中",
+          "Corrupted": "已损坏",
+          "Creating": "创建中",
+          "Critical": "严重",
+          "Danger": "危险",
+          "Data organizing": "数据重组中",
+          "Degraded": "降级",
+          "Deleting": "删除中",
+          "Failure": "失效",
+          "Faulty": "故障",
+          "Locked": "已锁定",
+          "Normal": "正常",
+          "RAID upgrading": "RAID 升级中",
+          "Rebuilding": "重建中",
+          "Repairing": "修复中",
+          "Replacing hard drive": "更换硬盘中",
+          "Syncing": "同步中",
+          "Undetectable": "无法识别",
+          "Upgrade": "升级",
+          "Waiting for sync": "等待同步",
+          "Warning": "警告"
+        }
       },
       "root_summary_disk": {
-        "name": "磁盘 {number} 概要"
+        "name": "磁盘 {number} 概要",
+        "state": {
+          "Adding hard drive": "添加硬盘中",
+          "Corrupted": "已损坏",
+          "Creating": "创建中",
+          "Critical": "严重",
+          "Danger": "危险",
+          "Data organizing": "数据重组中",
+          "Degraded": "降级",
+          "Deleting": "删除中",
+          "Failure": "失效",
+          "Faulty": "故障",
+          "Locked": "已锁定",
+          "Normal": "正常",
+          "RAID upgrading": "RAID 升级中",
+          "Rebuilding": "重建中",
+          "Repairing": "修复中",
+          "Replacing hard drive": "更换硬盘中",
+          "Syncing": "同步中",
+          "Undetectable": "无法识别",
+          "Upgrade": "升级",
+          "Waiting for sync": "等待同步",
+          "Warning": "警告"
+        }
       },
       "root_summary_cache": {
-        "name": "缓存 {number} 概要"
+        "name": "缓存 {number} 概要",
+        "state": {
+          "Adding hard drive": "添加硬盘中",
+          "Corrupted": "已损坏",
+          "Creating": "创建中",
+          "Critical": "严重",
+          "Danger": "危险",
+          "Data organizing": "数据重组中",
+          "Degraded": "降级",
+          "Deleting": "删除中",
+          "Failure": "失效",
+          "Faulty": "故障",
+          "Locked": "已锁定",
+          "Normal": "正常",
+          "RAID upgrading": "RAID 升级中",
+          "Rebuilding": "重建中",
+          "Repairing": "修复中",
+          "Replacing hard drive": "更换硬盘中",
+          "Syncing": "同步中",
+          "Undetectable": "无法识别",
+          "Upgrade": "升级",
+          "Waiting for sync": "等待同步",
+          "Warning": "警告"
+        }
       },
       "root_summary_cache_disk": {
-        "name": "缓存磁盘 {number} 概要"
+        "name": "缓存磁盘 {number} 概要",
+        "state": {
+          "Adding hard drive": "添加硬盘中",
+          "Corrupted": "已损坏",
+          "Creating": "创建中",
+          "Critical": "严重",
+          "Danger": "危险",
+          "Data organizing": "数据重组中",
+          "Degraded": "降级",
+          "Deleting": "删除中",
+          "Failure": "失效",
+          "Faulty": "故障",
+          "Locked": "已锁定",
+          "Normal": "正常",
+          "RAID upgrading": "RAID 升级中",
+          "Rebuilding": "重建中",
+          "Repairing": "修复中",
+          "Replacing hard drive": "更换硬盘中",
+          "Syncing": "同步中",
+          "Undetectable": "无法识别",
+          "Upgrade": "升级",
+          "Waiting for sync": "等待同步",
+          "Warning": "警告"
+        }
       },
       "root_summary_labeled": {
-        "name": "{label} 概要"
+        "name": "{label} 概要",
+        "state": {
+          "Adding hard drive": "添加硬盘中",
+          "Corrupted": "已损坏",
+          "Creating": "创建中",
+          "Critical": "严重",
+          "Danger": "危险",
+          "Data organizing": "数据重组中",
+          "Degraded": "降级",
+          "Deleting": "删除中",
+          "Failure": "失效",
+          "Faulty": "故障",
+          "Locked": "已锁定",
+          "Normal": "正常",
+          "RAID upgrading": "RAID 升级中",
+          "Rebuilding": "重建中",
+          "Repairing": "修复中",
+          "Replacing hard drive": "更换硬盘中",
+          "Syncing": "同步中",
+          "Undetectable": "无法识别",
+          "Upgrade": "升级",
+          "Waiting for sync": "等待同步",
+          "Warning": "警告"
+        }
       }
     },
     "button": {

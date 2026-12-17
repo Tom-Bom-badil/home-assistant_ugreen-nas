@@ -601,22 +601,160 @@
         "name": "RAM Total Size"
       },
       "root_summary_pool": {
-        "name": "Pool {number} Summary"
+        "name": "Pool {number} Summary",
+        "state": {
+          "Adding hard drive": "Adding hard drive",
+          "Corrupted": "Corrupted",
+          "Creating": "Creating",
+          "Critical": "Critical",
+          "Danger": "Danger",
+          "Data organizing": "Data organizing",
+          "Degraded": "Degraded",
+          "Deleting": "Deleting",
+          "Failure": "Failure",
+          "Faulty": "Faulty",
+          "Locked": "Locked",
+          "Normal": "Normal",
+          "RAID upgrading": "RAID upgrading",
+          "Rebuilding": "Rebuilding",
+          "Repairing": "Repairing",
+          "Replacing hard drive": "Replacing hard drive",
+          "Syncing": "Syncing",
+          "Undetectable": "Undetectable",
+          "Upgrade": "Upgrade",
+          "Waiting for sync": "Waiting for sync",
+          "Warning": "Warning"
+        }
       },
       "root_summary_volume": {
-        "name": "Volume {number} Summary"
+        "name": "Volume {number} Summary",
+        "state": {
+          "Adding hard drive": "Adding hard drive",
+          "Corrupted": "Corrupted",
+          "Creating": "Creating",
+          "Critical": "Critical",
+          "Danger": "Danger",
+          "Data organizing": "Data organizing",
+          "Degraded": "Degraded",
+          "Deleting": "Deleting",
+          "Failure": "Failure",
+          "Faulty": "Faulty",
+          "Locked": "Locked",
+          "Normal": "Normal",
+          "RAID upgrading": "RAID upgrading",
+          "Rebuilding": "Rebuilding",
+          "Repairing": "Repairing",
+          "Replacing hard drive": "Replacing hard drive",
+          "Syncing": "Syncing",
+          "Undetectable": "Undetectable",
+          "Upgrade": "Upgrade",
+          "Waiting for sync": "Waiting for sync",
+          "Warning": "Warning"
+        }
       },
       "root_summary_disk": {
-        "name": "Disk {number} Summary"
+        "name": "Disk {number} Summary",
+        "state": {
+          "Adding hard drive": "Adding hard drive",
+          "Corrupted": "Corrupted",
+          "Creating": "Creating",
+          "Critical": "Critical",
+          "Danger": "Danger",
+          "Data organizing": "Data organizing",
+          "Degraded": "Degraded",
+          "Deleting": "Deleting",
+          "Failure": "Failure",
+          "Faulty": "Faulty",
+          "Locked": "Locked",
+          "Normal": "Normal",
+          "RAID upgrading": "RAID upgrading",
+          "Rebuilding": "Rebuilding",
+          "Repairing": "Repairing",
+          "Replacing hard drive": "Replacing hard drive",
+          "Syncing": "Syncing",
+          "Undetectable": "Undetectable",
+          "Upgrade": "Upgrade",
+          "Waiting for sync": "Waiting for sync",
+          "Warning": "Warning"
+        }
       },
       "root_summary_cache": {
-        "name": "Cache {number} Summary"
+        "name": "Cache {number} Summary",
+        "state": {
+          "Adding hard drive": "Adding hard drive",
+          "Corrupted": "Corrupted",
+          "Creating": "Creating",
+          "Critical": "Critical",
+          "Danger": "Danger",
+          "Data organizing": "Data organizing",
+          "Degraded": "Degraded",
+          "Deleting": "Deleting",
+          "Failure": "Failure",
+          "Faulty": "Faulty",
+          "Locked": "Locked",
+          "Normal": "Normal",
+          "RAID upgrading": "RAID upgrading",
+          "Rebuilding": "Rebuilding",
+          "Repairing": "Repairing",
+          "Replacing hard drive": "Replacing hard drive",
+          "Syncing": "Syncing",
+          "Undetectable": "Undetectable",
+          "Upgrade": "Upgrade",
+          "Waiting for sync": "Waiting for sync",
+          "Warning": "Warning"
+        }
       },
       "root_summary_cache_disk": {
-        "name": "Cache Disk {number} Summary"
+        "name": "Cache Disk {number} Summary",
+        "state": {
+          "Adding hard drive": "Adding hard drive",
+          "Corrupted": "Corrupted",
+          "Creating": "Creating",
+          "Critical": "Critical",
+          "Danger": "Danger",
+          "Data organizing": "Data organizing",
+          "Degraded": "Degraded",
+          "Deleting": "Deleting",
+          "Failure": "Failure",
+          "Faulty": "Faulty",
+          "Locked": "Locked",
+          "Normal": "Normal",
+          "RAID upgrading": "RAID upgrading",
+          "Rebuilding": "Rebuilding",
+          "Repairing": "Repairing",
+          "Replacing hard drive": "Replacing hard drive",
+          "Syncing": "Syncing",
+          "Undetectable": "Undetectable",
+          "Upgrade": "Upgrade",
+          "Waiting for sync": "Waiting for sync",
+          "Warning": "Warning"
+        }
       },
       "root_summary_labeled": {
-        "name": "{label} Summary"
+        "name": "{label} Summary",
+        "state": {
+          "Adding hard drive": "Adding hard drive",
+          "Corrupted": "Corrupted",
+          "Creating": "Creating",
+          "Critical": "Critical",
+          "Danger": "Danger",
+          "Data organizing": "Data organizing",
+          "Degraded": "Degraded",
+          "Deleting": "Deleting",
+          "Failure": "Failure",
+          "Faulty": "Faulty",
+          "Locked": "Locked",
+          "Normal": "Normal",
+          "RAID upgrading": "RAID upgrading",
+          "Rebuilding": "Rebuilding",
+          "Repairing": "Repairing",
+          "Replacing hard drive": "Replacing hard drive",
+          "Syncing": "Syncing",
+          "Undetectable": "Undetectable",
+          "Upgrade": "Upgrade",
+          "Waiting for sync": "Waiting for sync",
+          "Warning": "Warning"
+        }
       }
     },
     "button": {
