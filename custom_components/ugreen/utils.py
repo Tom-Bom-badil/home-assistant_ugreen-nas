@@ -412,12 +412,31 @@ async def get_entity_data_from_api(
 def apply_templates(templates: Iterable[UgreenEntity], **fmt: Any) -> List[UgreenEntity]:
     """Create UgreenEntity objects by filling placeholders in templates.
     Supported placeholders: {prefix_key}, {prefix_name}, {i}, {endpoint}, {category}, {series_index}
-    Also supported: Simple arithmetics with +/-: {series_index}-1, {series_index}+1"""
+    Also supported: Simple arithmetics with +/-: {series_index}-1, {series_index}+1
+
+    For translations, {prefix_name} is handed over as a placeholder as well. Translations
+    may use {index} instead, which already contains the leading separator (" 2") or is
+    empty for single-instance groups, so translations can drop the technical group name
+    ("RAM Module 2 Model" -> "内存条 2 型号")."""
     entities: List[UgreenEntity] = []
     for t in templates:
+        filled_name = (
+            t.description.name.format(**fmt)
+            if isinstance(t.description.name, str)
+            else t.description.name
+        )
+        placeholders: dict[str, str] | None = None
+        if t.description.translation_key and isinstance(t.description.name, str):
+            if "{prefix_name}" in t.description.name or "{index}" in t.description.name:
+                placeholders = {
+                    "prefix_name": str(fmt.get("prefix_name", "")),
+                    "index": str(fmt.get("index", "")),
+                }
         desc = EntityDescription(
             key=t.description.key.format(**fmt),
-            name=t.description.name.format(**fmt) if isinstance(t.description.name, str) else t.description.name,
+            name=filled_name,
+            translation_key=t.description.translation_key,
+            translation_placeholders=placeholders,
             icon=t.description.icon,
             unit_of_measurement=t.description.unit_of_measurement,
         )
@@ -477,6 +496,7 @@ async def make_entities(
             series_index=idx_num,
             prefix_key=prefix_key,
             prefix_name=prefix_name,
+            index=f" {idx_txt}" if idx_txt else "",
             endpoint=endpoint,
             category=category,
         ))
@@ -509,3 +529,24 @@ def strip_parent_prefix(s: str | None) -> str:
     txt = _PREFIX_VENDOR_RX.sub("", txt)
     txt = _PREFIX_PARENT_RX.sub("", txt)
     return txt.strip()
+
+
+def apply_translated_entity_name(
+    entity: Any,
+    description: Any,
+    fallback_name: str,
+) -> None:
+    """Name an entity through the translation layer when possible.
+
+    Falls back to the plain (English) name when the entity description carries
+    no translation_key, so dynamic names keep working unchanged.
+    """
+    translation_key = getattr(description, "translation_key", None)
+    if not translation_key:
+        entity._attr_name = fallback_name
+        return
+    entity._attr_has_entity_name = True
+    entity._attr_translation_key = translation_key
+    entity._attr_translation_placeholders = dict(
+        getattr(description, "translation_placeholders", None) or {}
+    )

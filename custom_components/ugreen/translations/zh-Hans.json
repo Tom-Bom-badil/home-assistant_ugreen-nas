@@ -112,5 +112,712 @@
       "invalid_auth": "连接错误或凭据无效。请检查网络和用户设置。",
       "invalid_otp": "注册失败。验证码可能已过期或输入错误。请使用新的验证码重试。"
     }
+  },
+  "entity": {
+    "sensor": {
+      "show_connections_of_all_users": {
+        "name": "显示所有用户的连接"
+      },
+      "nas_type": {
+        "name": "NAS 类型"
+      },
+      "nas_owner": {
+        "name": "NAS 所有者"
+      },
+      "nas_name": {
+        "name": "NAS 名称"
+      },
+      "ugos_version": {
+        "name": "UGOS 版本"
+      },
+      "update_available": {
+        "name": "可用更新",
+        "state": {
+          "False": "否",
+          "True": "是"
+        }
+      },
+      "nas_model": {
+        "name": "NAS 型号"
+      },
+      "nas_serial": {
+        "name": "NAS 序列号"
+      },
+      "cpu_model": {
+        "name": "CPU 型号"
+      },
+      "cpu_speed": {
+        "name": "CPU 主频"
+      },
+      "cpu_cores": {
+        "name": "CPU 核心数"
+      },
+      "cpu_threads": {
+        "name": "CPU 线程数"
+      },
+      "last_boot": {
+        "name": "上次启动"
+      },
+      "last_boot_timestamp": {
+        "name": "上次启动时间"
+      },
+      "total_runtime": {
+        "name": "累计运行时长"
+      },
+      "server_status": {
+        "name": "服务器状态",
+        "state": {
+          "Normal": "正常"
+        }
+      },
+      "system_status_code": {
+        "name": "系统状态码"
+      },
+      "cpu_temperature_status": {
+        "name": "CPU 温度状态"
+      },
+      "temperature_status_code": {
+        "name": "温度状态码"
+      },
+      "temperature_message": {
+        "name": "温度提示"
+      },
+      "system_message": {
+        "name": "系统消息"
+      },
+      "cpu_usage": {
+        "name": "CPU 使用率"
+      },
+      "cpu_temperature": {
+        "name": "CPU 温度"
+      },
+      "gpu_usage": {
+        "name": "GPU 使用率"
+      },
+      "gpu_temperature": {
+        "name": "GPU 温度"
+      },
+      "npu_usage": {
+        "name": "NPU 使用率"
+      },
+      "vpu_encode": {
+        "name": "VPU 编码"
+      },
+      "vpu_decode": {
+        "name": "VPU 解码"
+      },
+      "ram_usage": {
+        "name": "内存使用率"
+      },
+      "ram_usage_usable_ram": {
+        "name": "内存使用率（可用内存）"
+      },
+      "ram_usage_free_ram": {
+        "name": "内存使用率（空闲内存）"
+      },
+      "ram_usage_cache": {
+        "name": "内存使用率（缓存）"
+      },
+      "ram_usage_shared_mem": {
+        "name": "内存使用率（共享内存）"
+      },
+      "ram_usage_used_gb": {
+        "name": "内存使用率（已用 GB）"
+      },
+      "fan_mode": {
+        "name": "风扇模式",
+        "state": {
+          "default": "标准",
+          "full power": "全速",
+          "quiet": "静音"
+        }
+      },
+      "fan_status_overall": {
+        "name": "风扇状态（总览）",
+        "state": {
+          "Normal": "正常"
+        }
+      },
+      "power_mode": {
+        "name": "电源模式",
+        "state": {
+          "Balanced": "均衡",
+          "Energy Saving": "节能",
+          "High Performance": "高性能"
+        }
+      },
+      "overall_lan_upload_raw": {
+        "name": "整体网络上传（原始值）"
+      },
+      "overall_lan_upload": {
+        "name": "整体网络上传"
+      },
+      "overall_lan_download_raw": {
+        "name": "整体网络下载（原始值）"
+      },
+      "overall_lan_download": {
+        "name": "整体网络下载"
+      },
+      "overall_disk_read_rate_raw": {
+        "name": "整体磁盘读取速率（原始值）"
+      },
+      "overall_disk_read_rate": {
+        "name": "整体磁盘读取速率"
+      },
+      "overall_disk_write_rate_raw": {
+        "name": "整体磁盘写入速率（原始值）"
+      },
+      "overall_disk_write_rate": {
+        "name": "整体磁盘写入速率"
+      },
+      "overall_volume_read_rate_raw": {
+        "name": "整体存储卷读取速率（原始值）"
+      },
+      "overall_volume_read_rate": {
+        "name": "整体存储卷读取速率"
+      },
+      "overall_volume_write_rate_raw": {
+        "name": "整体存储卷写入速率（原始值）"
+      },
+      "overall_volume_write_rate": {
+        "name": "整体存储卷写入速率"
+      },
+      "usb_model": {
+        "name": "USB 设备{index} 型号"
+      },
+      "usb_vendor": {
+        "name": "USB 设备{index} 厂商"
+      },
+      "usb_type": {
+        "name": "USB 设备{index} 类型",
+        "state": {
+          "Generic USB Device": "通用 USB 设备"
+        }
+      },
+      "lan_mode": {
+        "name": "{prefix_name} 模式"
+      },
+      "lan_ip": {
+        "name": "{prefix_name} IP 地址"
+      },
+      "lan_mac": {
+        "name": "{prefix_name} MAC 地址"
+      },
+      "lan_speed": {
+        "name": "{prefix_name} 速率"
+      },
+      "lan_mtu": {
+        "name": "{prefix_name} MTU"
+      },
+      "lan_netmask": {
+        "name": "{prefix_name} 子网掩码"
+      },
+      "lan_gateway": {
+        "name": "{prefix_name} 网关"
+      },
+      "lan_dns_server": {
+        "name": "{prefix_name} DNS 服务器"
+      },
+      "lan_status_upload_raw": {
+        "name": "{prefix_name} 上传（原始值）"
+      },
+      "lan_status_download_raw": {
+        "name": "{prefix_name} 下载（原始值）"
+      },
+      "lan_status_upload": {
+        "name": "{prefix_name} 上传"
+      },
+      "lan_status_download": {
+        "name": "{prefix_name} 下载"
+      },
+      "ram_model": {
+        "name": "内存条{index} 型号"
+      },
+      "ram_manufacturer": {
+        "name": "内存条{index} 制造商"
+      },
+      "ram_size": {
+        "name": "内存条{index} 容量"
+      },
+      "ram_speed": {
+        "name": "内存条{index} 速率"
+      },
+      "ups_model": {
+        "name": "{prefix_name} 型号"
+      },
+      "ups_vendor": {
+        "name": "{prefix_name} 厂商"
+      },
+      "ups_power_remaining": {
+        "name": "{prefix_name} 剩余电量"
+      },
+      "device_fan": {
+        "name": "风扇{index}"
+      },
+      "device_fan_status": {
+        "name": "风扇{index} 状态",
+        "state": {
+          "Off": "关",
+          "On": "开"
+        }
+      },
+      "cpu_fan": {
+        "name": "CPU 风扇"
+      },
+      "cpu_fan_status": {
+        "name": "CPU 风扇状态",
+        "state": {
+          "Off": "关",
+          "On": "开"
+        }
+      },
+      "pool_name": {
+        "name": "名称"
+      },
+      "pool_label": {
+        "name": "标签"
+      },
+      "pool_level": {
+        "name": "级别"
+      },
+      "pool_status": {
+        "name": "状态",
+        "state": {
+          "Adding hard drive": "添加硬盘中",
+          "Corrupted": "已损坏",
+          "Creating": "创建中",
+          "Data organizing": "数据重组中",
+          "Degraded": "降级",
+          "Deleting": "删除中",
+          "Normal": "正常",
+          "RAID upgrading": "RAID 升级中",
+          "Rebuilding": "重建中",
+          "Repairing": "修复中",
+          "Replacing hard drive": "更换硬盘中",
+          "Syncing": "同步中",
+          "Upgrade": "升级",
+          "Waiting for sync": "等待同步",
+          "Warning": "警告"
+        }
+      },
+      "pool_total_size": {
+        "name": "总容量"
+      },
+      "pool_used_size": {
+        "name": "已用容量"
+      },
+      "pool_free_size": {
+        "name": "剩余容量"
+      },
+      "pool_available_size": {
+        "name": "可用容量"
+      },
+      "pool_disk_count": {
+        "name": "磁盘数量"
+      },
+      "volume_status": {
+        "name": "状态",
+        "state": {
+          "Danger": "危险",
+          "Faulty": "故障",
+          "Normal": "正常",
+          "Warning": "警告"
+        }
+      },
+      "volume_health": {
+        "name": "健康状态",
+        "state": {
+          "Normal": "正常"
+        }
+      },
+      "volume_name": {
+        "name": "名称"
+      },
+      "volume_label": {
+        "name": "标签"
+      },
+      "volume_on_pool": {
+        "name": "所属存储池"
+      },
+      "volume_total_size": {
+        "name": "总容量"
+      },
+      "volume_total_size_raw": {
+        "name": "总容量（原始值）"
+      },
+      "volume_used_size": {
+        "name": "已用容量"
+      },
+      "volume_used_size_raw": {
+        "name": "已用容量（原始值）"
+      },
+      "volume_available_size": {
+        "name": "可用容量"
+      },
+      "volume_available_size_raw": {
+        "name": "可用容量（原始值）"
+      },
+      "volume_has_cache": {
+        "name": "启用缓存"
+      },
+      "volume_filesystem": {
+        "name": "文件系统"
+      },
+      "volume_status_read_iops": {
+        "name": "读取 IOPS"
+      },
+      "volume_status_write_iops": {
+        "name": "写入 IOPS"
+      },
+      "volume_status_utilization": {
+        "name": "使用率"
+      },
+      "disk_type": {
+        "name": "类型",
+        "state": {
+          "???": "未知",
+          "HDD": "HDD",
+          "HDD (ext)": "外接 HDD",
+          "M.2": "M.2",
+          "SSD": "SSD",
+          "SSD (ext)": "外接 SSD",
+          "USB": "USB"
+        }
+      },
+      "disk_model": {
+        "name": "型号"
+      },
+      "disk_interface_type": {
+        "name": "接口类型",
+        "state": {
+          "???": "未知",
+          "HDD": "HDD",
+          "HDD (ext)": "外接 HDD",
+          "M.2": "M.2",
+          "SSD": "SSD",
+          "SSD (ext)": "外接 SSD",
+          "USB": "USB"
+        }
+      },
+      "disk_label": {
+        "name": "标签"
+      },
+      "disk_serial": {
+        "name": "序列号"
+      },
+      "disk_size": {
+        "name": "容量"
+      },
+      "disk_name": {
+        "name": "名称"
+      },
+      "disk_device": {
+        "name": "设备"
+      },
+      "disk_slot": {
+        "name": "槽位"
+      },
+      "disk_used_in": {
+        "name": "使用位置"
+      },
+      "disk_status": {
+        "name": "状态",
+        "state": {
+          "Critical": "严重",
+          "Failure": "失效",
+          "Locked": "已锁定",
+          "Normal": "正常",
+          "Undetectable": "无法识别",
+          "Warning": "警告"
+        }
+      },
+      "disk_power_on_hours": {
+        "name": "通电时长"
+      },
+      "disk_brand": {
+        "name": "品牌"
+      },
+      "disk_details_firmware": {
+        "name": "固件版本"
+      },
+      "disk_details_power_on_count": {
+        "name": "通电次数"
+      },
+      "disk_details_temperature": {
+        "name": "温度"
+      },
+      "disk_details_read_rate_raw": {
+        "name": "读取速率（原始值）"
+      },
+      "disk_details_read_rate": {
+        "name": "读取速率"
+      },
+      "disk_details_write_rate_raw": {
+        "name": "写入速率（原始值）"
+      },
+      "disk_details_write_rate": {
+        "name": "写入速率"
+      },
+      "disk_details_read_iops": {
+        "name": "读取 IOPS"
+      },
+      "disk_details_write_iops": {
+        "name": "写入 IOPS"
+      },
+      "disk_details_utilization": {
+        "name": "使用率"
+      },
+      "disk_details_sleep_state": {
+        "name": "休眠状态"
+      },
+      "cache_label": {
+        "name": "标签"
+      },
+      "cache_level": {
+        "name": "级别"
+      },
+      "cache_status": {
+        "name": "状态"
+      },
+      "cache_total_size": {
+        "name": "总容量"
+      },
+      "cache_free_size": {
+        "name": "剩余容量"
+      },
+      "cache_disk_count": {
+        "name": "磁盘数量"
+      },
+      "cache_mode": {
+        "name": "模式"
+      },
+      "cache_hit_rate": {
+        "name": "命中率"
+      },
+      "cache_used_cache_size": {
+        "name": "已用缓存容量"
+      },
+      "ram_total_size": {
+        "name": "内存总容量"
+      },
+      "root_summary_pool": {
+        "name": "存储池 {number} 概要",
+        "state": {
+          "Adding hard drive": "添加硬盘中",
+          "Corrupted": "已损坏",
+          "Creating": "创建中",
+          "Critical": "严重",
+          "Danger": "危险",
+          "Data organizing": "数据重组中",
+          "Degraded": "降级",
+          "Deleting": "删除中",
+          "Failure": "失效",
+          "Faulty": "故障",
+          "Locked": "已锁定",
+          "Normal": "正常",
+          "RAID upgrading": "RAID 升级中",
+          "Rebuilding": "重建中",
+          "Repairing": "修复中",
+          "Replacing hard drive": "更换硬盘中",
+          "Syncing": "同步中",
+          "Undetectable": "无法识别",
+          "Upgrade": "升级",
+          "Waiting for sync": "等待同步",
+          "Warning": "警告"
+        }
+      },
+      "root_summary_volume": {
+        "name": "存储卷 {number} 概要",
+        "state": {
+          "Adding hard drive": "添加硬盘中",
+          "Corrupted": "已损坏",
+          "Creating": "创建中",
+          "Critical": "严重",
+          "Danger": "危险",
+          "Data organizing": "数据重组中",
+          "Degraded": "降级",
+          "Deleting": "删除中",
+          "Failure": "失效",
+          "Faulty": "故障",
+          "Locked": "已锁定",
+          "Normal": "正常",
+          "RAID upgrading": "RAID 升级中",
+          "Rebuilding": "重建中",
+          "Repairing": "修复中",
+          "Replacing hard drive": "更换硬盘中",
+          "Syncing": "同步中",
+          "Undetectable": "无法识别",
+          "Upgrade": "升级",
+          "Waiting for sync": "等待同步",
+          "Warning": "警告"
+        }
+      },
+      "root_summary_disk": {
+        "name": "磁盘 {number} 概要",
+        "state": {
+          "Adding hard drive": "添加硬盘中",
+          "Corrupted": "已损坏",
+          "Creating": "创建中",
+          "Critical": "严重",
+          "Danger": "危险",
+          "Data organizing": "数据重组中",
+          "Degraded": "降级",
+          "Deleting": "删除中",
+          "Failure": "失效",
+          "Faulty": "故障",
+          "Locked": "已锁定",
+          "Normal": "正常",
+          "RAID upgrading": "RAID 升级中",
+          "Rebuilding": "重建中",
+          "Repairing": "修复中",
+          "Replacing hard drive": "更换硬盘中",
+          "Syncing": "同步中",
+          "Undetectable": "无法识别",
+          "Upgrade": "升级",
+          "Waiting for sync": "等待同步",
+          "Warning": "警告"
+        }
+      },
+      "root_summary_cache": {
+        "name": "缓存 {number} 概要",
+        "state": {
+          "Adding hard drive": "添加硬盘中",
+          "Corrupted": "已损坏",
+          "Creating": "创建中",
+          "Critical": "严重",
+          "Danger": "危险",
+          "Data organizing": "数据重组中",
+          "Degraded": "降级",
+          "Deleting": "删除中",
+          "Failure": "失效",
+          "Faulty": "故障",
+          "Locked": "已锁定",
+          "Normal": "正常",
+          "RAID upgrading": "RAID 升级中",
+          "Rebuilding": "重建中",
+          "Repairing": "修复中",
+          "Replacing hard drive": "更换硬盘中",
+          "Syncing": "同步中",
+          "Undetectable": "无法识别",
+          "Upgrade": "升级",
+          "Waiting for sync": "等待同步",
+          "Warning": "警告"
+        }
+      },
+      "root_summary_cache_disk": {
+        "name": "缓存磁盘 {number} 概要",
+        "state": {
+          "Adding hard drive": "添加硬盘中",
+          "Corrupted": "已损坏",
+          "Creating": "创建中",
+          "Critical": "严重",
+          "Danger": "危险",
+          "Data organizing": "数据重组中",
+          "Degraded": "降级",
+          "Deleting": "删除中",
+          "Failure": "失效",
+          "Faulty": "故障",
+          "Locked": "已锁定",
+          "Normal": "正常",
+          "RAID upgrading": "RAID 升级中",
+          "Rebuilding": "重建中",
+          "Repairing": "修复中",
+          "Replacing hard drive": "更换硬盘中",
+          "Syncing": "同步中",
+          "Undetectable": "无法识别",
+          "Upgrade": "升级",
+          "Waiting for sync": "等待同步",
+          "Warning": "警告"
+        }
+      },
+      "root_summary_labeled": {
+        "name": "{label} 概要",
+        "state": {
+          "Adding hard drive": "添加硬盘中",
+          "Corrupted": "已损坏",
+          "Creating": "创建中",
+          "Critical": "严重",
+          "Danger": "危险",
+          "Data organizing": "数据重组中",
+          "Degraded": "降级",
+          "Deleting": "删除中",
+          "Failure": "失效",
+          "Faulty": "故障",
+          "Locked": "已锁定",
+          "Normal": "正常",
+          "RAID upgrading": "RAID 升级中",
+          "Rebuilding": "重建中",
+          "Repairing": "修复中",
+          "Replacing hard drive": "更换硬盘中",
+          "Syncing": "同步中",
+          "Undetectable": "无法识别",
+          "Upgrade": "升级",
+          "Waiting for sync": "等待同步",
+          "Warning": "警告"
+        }
+      }
+    },
+    "button": {
+      "backup_start": {
+        "name": "备份：开始"
+      },
+      "backup_stop": {
+        "name": "备份：停止"
+      },
+      "power_action_shutdown": {
+        "name": "电源操作：关机"
+      },
+      "power_action_reboot": {
+        "name": "电源操作：重启"
+      },
+      "fan_mode_quiet": {
+        "name": "风扇模式：静音"
+      },
+      "fan_mode_default": {
+        "name": "风扇模式：标准"
+      },
+      "fan_mode_full_power": {
+        "name": "风扇模式：全速"
+      },
+      "power_mode_high_performance": {
+        "name": "电源模式：高性能"
+      },
+      "power_mode_balanced": {
+        "name": "电源模式：均衡"
+      },
+      "power_mode_energy_saving": {
+        "name": "电源模式：节能"
+      },
+      "power_action_wake_up": {
+        "name": "电源操作：网络唤醒"
+      },
+      "stand_alone_disks_adopt": {
+        "name": "独立磁盘：纳管"
+      },
+      "stand_alone_disks_forget": {
+        "name": "（独立磁盘 {disk_number}）移除"
+      }
+    },
+    "select": {
+      "backup_task": {
+        "name": "备份任务"
+      },
+      "power_mode_select": {
+        "name": "电源模式",
+        "state": {
+          "Balanced": "均衡",
+          "Energy Saving": "节能",
+          "High Performance": "高性能"
+        }
+      },
+      "fan_mode_select": {
+        "name": "风扇模式",
+        "state": {
+          "Default": "标准",
+          "Full Power": "全速",
+          "Quiet": "静音"
+        }
+      }
+    }
   }
 }

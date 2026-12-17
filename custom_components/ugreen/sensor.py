@@ -10,7 +10,7 @@ from homeassistant.util import slugify
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.typing import StateType
-from homeassistant.helpers.entity import async_generate_entity_id
+from homeassistant.helpers.entity import EntityDescription, async_generate_entity_id
 from homeassistant.components.sensor import (
     SensorEntity,
     SensorDeviceClass,
@@ -26,6 +26,7 @@ from .const import DOMAIN, DEFAULT_ENTITY_PREFIX, UGOS_FIRMWARE_LANGUAGES
 from .device_info import build_device_info
 from .entities import UgreenBackupTaskEntity, UgreenEntity
 from .utils import (
+    apply_translated_entity_name,
     determine_unit,
     format_sensor_value,
     format_unix_timestamp,
@@ -246,6 +247,15 @@ async def async_setup_entry(
 
     if summary_entities:
         async_add_entities(summary_entities, update_before_add=False)
+
+
+# --------------------------------------------------------------------------------------
+# Storage summary helpers
+# --------------------------------------------------------------------------------------
+
+# unique_id keys of the storage children, e.g. "disk1_pool2_size" / "cache_disk1_pool1_size"
+_DISK_KEY_RE = re.compile(r"^disk(\d+)_pool(\d+)_")
+_CACHE_DISK_KEY_RE = re.compile(r"^cache_disk(\d+)_pool(\d+)_")
 
 
 # --------------------------------------------------------------------------------------
@@ -631,8 +641,9 @@ class UgreenNasSensor(CoordinatorEntity, SensorEntity):
         self._key = endpoint.description.key
         self._nas_device_id = hass.data[DOMAIN][self._entry_id].get("nas_device_id", "")
         entity_prefix = _get_entity_prefix(hass, entry_id)
-        self._attr_name = f"{entity_prefix} {endpoint.description.name}"
-        self.entity_id = async_generate_entity_id("sensor.{}", self._attr_name, hass=self.hass)
+        full_name = f"{entity_prefix} {endpoint.description.name}"
+        self.entity_id = async_generate_entity_id("sensor.{}", full_name, hass=self.hass)
+        apply_translated_entity_name(self, endpoint.description, full_name)
         self._attr_unique_id = f"{entry_id}_{endpoint.description.key}"
         self._attr_icon = endpoint.description.icon
         self._attr_state_class, self._attr_device_class = _get_statistics_meta(endpoint)
@@ -787,13 +798,24 @@ class UgreenNasRootObjectSummary(CoordinatorEntity, SensorEntity):
         self._mk = match_key                      # (p,) | (p,v) | (global_index,)
         self._nas_device_id = _get_entity_prefix_slug(hass, entry_id)
 
-        # Friendly name (stable " Summary" suffix)
-        self._attr_has_entity_name = False
+        # Friendly name (stable " Summary" suffix); the label itself is translated
         entity_prefix = _get_entity_prefix(hass, entry_id)
         base_name = f"{entity_prefix} {title} Summary"
-        self._attr_name = base_name
         # Ensure entity_id contains "_summary" (generated from name)
-        self.entity_id = async_generate_entity_id("sensor.{}", self._attr_name, hass=self.hass)
+        self.entity_id = async_generate_entity_id("sensor.{}", base_name, hass=self.hass)
+        # Per-type key so the type noun ("Pool", "Volume", ...) is translatable:
+        # en -> "Pool 2 Summary", zh-Hans -> "存储池 2 概要".
+        self._default_translation_key = f"root_summary_{match_kind}"
+        self._summary_number = title.rsplit(" ", 1)[-1]
+        apply_translated_entity_name(
+            self,
+            EntityDescription(
+                key=f"root_summary_{match_kind}",
+                translation_key=self._default_translation_key,
+                translation_placeholders={"number": self._summary_number},
+            ),
+            base_name,
+        )
 
         # Make unique_id explicitly end with "_summary" to separate from older IDs
         # e.g. "<entry>_root_summary_disk_1_summary"
@@ -813,90 +835,67 @@ class UgreenNasRootObjectSummary(CoordinatorEntity, SensorEntity):
     # ---------- collect target entities (without calling API) -----------------
 
     def _collect_targets(self) -> List[Tuple[str, str]]:
+        """Collect the sibling sensors belonging to this Pool / Volume / Disk / Cache.
+
+        Children are matched on their language independent unique_id key
+        (e.g. "volume2_pool1_size") instead of their display name: once names are
+        translated, name based matching ("contains '(pool 1)'") no longer works in
+        every language.
+        """
         reg = er.async_get(self.hass)
-        items: list[tuple[str, str]] = []
+        kind = self._kind
+        prefix = f"{self._entry_id}_"
+        items: list[tuple[str, str, str]] = []  # (friendly_name, entity_id, key)
 
         for ent in er.async_entries_for_config_entry(reg, self._entry_id):
             if ent.platform != DOMAIN or ent.domain not in ("sensor",):
                 continue
-            friendly = ent.original_name or ent.name or ""
-            nm = (friendly or "").lower()
             uid = ent.unique_id or ""
-            eid = ent.entity_id
+            key = uid[len(prefix):] if uid.startswith(prefix) else uid
+            friendly = ent.original_name or ent.name or ""
 
-            if self._kind == "pool":
+            if kind == "pool":
                 (p,) = self._mk
-                if f"(pool {p})" in nm:
-                    items.append((friendly, eid))
-                continue
-
-            if self._kind == "volume":
+                if key.startswith(f"pool{p}_"):
+                    items.append((friendly, ent.entity_id, key))
+            elif kind == "volume":
                 p, v = self._mk
-                if f"(pool {p} | volume {v})" in nm:
-                    items.append((friendly, eid))
-                continue
-
-            if self._kind == "cache":
+                if key.startswith(f"volume{v}_pool{p}_"):
+                    items.append((friendly, ent.entity_id, key))
+            elif kind == "cache":
                 (p,) = self._mk
-                if f"_cache_pool{p}_" in uid:
-                    items.append((friendly, eid))
-                continue
+                if key.startswith(f"cache_pool{p}_"):
+                    items.append((friendly, ent.entity_id, key))
+            elif kind == "disk":
+                if _DISK_KEY_RE.match(key):
+                    items.append((friendly, ent.entity_id, key))
+            elif kind == "cache_disk":
+                if _CACHE_DISK_KEY_RE.match(key):
+                    items.append((friendly, ent.entity_id, key))
 
-            if self._kind == "disk":
-                # collect candidates; determine target pair later
-                if "_disk" in uid and "_pool" in uid:
-                    items.append((friendly, eid))
-                continue
+        if kind not in ("disk", "cache_disk"):
+            return [(hint, eid) for hint, eid, _ in items]
 
-            if self._kind == "cache_disk":
-                # collect candidates; determine target pair later
-                if "_cache_disk" in uid and "_pool" in uid:
-                    items.append((friendly, eid))
-                continue
-
-        # if self._kind != "disk":
-        if self._kind not in ("disk", "cache_disk"):
-            return items
-
-        # Determine the (pool, disk) pair for the global index
+        # Disks are addressed by a global running index: derive the (pool, disk) pair
+        # for this entity from the pairs that actually exist in the registry.
+        rx = _DISK_KEY_RE if kind == "disk" else _CACHE_DISK_KEY_RE
         pairs: list[tuple[int, int]] = []
-        for hint, _ in items:
-            nm = (hint or "").lower()
-            # if "(pool " in nm and " | disk " in nm:
-            if self._kind == "disk" and "(pool " in nm and " | disk " in nm:
-                try:
-                    inside = nm.split("(")[1].split(")")[0]  # "pool x | disk y"
-                    parts = [s.strip() for s in inside.split("|")]
-                    p = int(parts[0].split(" ")[1])
-                    d = int(parts[1].split(" ")[1])
-                    pairs.append((p, d))
-                except Exception:
-                    continue
+        for _, _, key in items:
+            match = rx.match(key)
+            if match:
+                pairs.append((int(match.group(2)), int(match.group(1))))
 
-            if self._kind == "cache_disk" and "(pool " in nm and " | cache disk " in nm:
-                try:
-                    inside = nm.split("(")[1].split(")")[0]  # "pool x | cache disk y"
-                    parts = [s.strip() for s in inside.split("|")]
-                    p = int(parts[0].split(" ")[1])
-                    d = int(parts[1].split(" ")[2])  # "cache disk y" -> ["cache","disk","y"]
-                    pairs.append((p, d))
-                except Exception:
-                    continue
-
-        pairs = sorted(set(pairs), key=lambda t: (t[0], t[1]))
+        ordered = sorted(set(pairs), key=lambda t: (t[0], t[1]))
         idx = self._mk[0]  # 1..N
-        if not (1 <= idx <= len(pairs)):
+        if not (1 <= idx <= len(ordered)):
             return []
-        p, d = pairs[idx - 1]
+        p, d = ordered[idx - 1]
         self._last_pd = (p, d)
 
         filtered: list[tuple[str, str]] = []
-        for hint, eid in items:
-            nm = (hint or "").lower()
-            # if f"(pool {p} | disk {d})" in nm:
-            if self._kind == "disk" and f"(pool {p} | disk {d})" in nm:
-                filtered.append((hint, eid))
-            if self._kind == "cache_disk" and f"(pool {p} | cache disk {d})" in nm:
+        for hint, eid, key in items:
+            match = rx.match(key)
+            if match and (int(match.group(2)), int(match.group(1))) == (p, d):
                 filtered.append((hint, eid))
         return filtered
 
@@ -1090,10 +1089,26 @@ class UgreenNasRootObjectSummary(CoordinatorEntity, SensorEntity):
                 label_val,
             )
         if label_val:
-            entity_prefix = _get_entity_prefix(self.hass, self._entry_id)
-            new_name = f"{entity_prefix} {label_val} Summary"
-            if getattr(self, "_attr_name", None) != new_name:
-                self._attr_name = new_name
+            # The device reports a user visible label (e.g. "Storage pool 1" or a volume
+            # name): prefer it over the generic "Pool 2" wording, keeping the translated
+            # " Summary" suffix. name / translation_key / translation_placeholders /
+            # _name_translation_key are cached properties, so they have to be dropped
+            # to be re-evaluated with the new key.
+            new_key = "root_summary_labeled"
+            new_placeholders = {"label": label_val}
+            if (
+                getattr(self, "_attr_translation_key", None) != new_key
+                or getattr(self, "_attr_translation_placeholders", None) != new_placeholders
+            ):
+                self._attr_translation_key = new_key
+                self._attr_translation_placeholders = new_placeholders
+                for cached in (
+                    "translation_key",
+                    "translation_placeholders",
+                    "_name_translation_key",
+                    "name",
+                ):
+                    self.__dict__.pop(cached, None)
 
         # 2) attributes from children (labels stripped)
         attrs = self._flatten_states_as_attrs(pairs)
