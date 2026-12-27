@@ -46,6 +46,11 @@ A pre-made copy/paste example dashboard dynamically adapts to your specific NAS 
 ✅ If it works for you, please let us know - it's great to hear success stories.
 📬 Pull requests and improvements are always appreciated!
 
+<br/><br/>
+
 <p align="center">
-  <strong><em>♥️ Thank you for using this integration, and for your feedback! ♥️</em></strong>
+  <strong>
+    <b>♥️ Thank you for using this integration, and for your feedback! ♥️</b><br/>
+  </strong>
+  <sub>(If you like the integration, make sure to leave a ⭐, so others know it's useful.)</sub>
 </p>
