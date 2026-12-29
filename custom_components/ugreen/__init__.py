@@ -2,6 +2,7 @@ import logging
 _LOGGER = logging.getLogger(__name__)
 
 import contextlib, os, shutil
+
 from datetime import timedelta
 from typing import Any
 from collections import defaultdict
@@ -14,7 +15,9 @@ from homeassistant.helpers.device_registry import (
     async_get as async_get_device_registry,
     CONNECTION_NETWORK_MAC,
 )
+from homeassistant.util import slugify
 from .utils import get_entity_data_from_api
+
 from .api import UgreenApiClient
 from .entities import (
     ALL_NAS_COMMON_CONFIG_ENTITIES,
@@ -130,30 +133,63 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         ]
     config_entities += await api.get_nas_specific_config_entities(session)
 
-    # check for disabled entities
-    disabled_unique_ids = {
-        reg_entry.unique_id
-        for reg_entry in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
-        if reg_entry.disabled_by is not None
-    }
-    #   Group entities by endpoint to reduce number of API calls, exclude disabled entities
+    # Read the disabled status on each polling cycle.
+    def get_disabled_unique_ids() -> set[str]:
+        return {
+            reg_entry.unique_id
+            for reg_entry in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+            if reg_entry.disabled_by is not None
+        }
+
+    def get_active_endpoint_groups(endpoint_to_entities, disabled_unique_ids):
+        """Keep endpoints required by at least one enabled entity."""
+        return {
+            endpoint: entities
+            for endpoint, entities in endpoint_to_entities.items()
+            if any(
+                f"{entry.entry_id}_{entity.description.key}" not in disabled_unique_ids
+                for entity in entities
+            )
+        }
+
+    # Group all configuration entities by endpoint.
     config_entities_grouped_by_endpoint = defaultdict(list)
     for entity in config_entities:
-        if f"{entry.entry_id}_{entity.description.key}" not in disabled_unique_ids:
-            config_entities_grouped_by_endpoint[entity.endpoint].append(entity)
-    #   Create the update function for the corresponding coordinator
+        config_entities_grouped_by_endpoint[entity.endpoint].append(entity)
+
+    # Create the update function for the corresponding coordinator.
     async def update_configuration_data() -> dict[str, Any]:
         if not api.nas_online:
             return {}
         try:
             _LOGGER.debug("[UGREEN NAS] Updating configuration data...")
-            endpoint_to_entities = hass.data[DOMAIN][entry.entry_id]["config_entities_grouped_by_endpoint"]
+            disabled_unique_ids = get_disabled_unique_ids()
+            endpoint_to_entities = get_active_endpoint_groups(
+                config_entities_grouped_by_endpoint, disabled_unique_ids
+            )
             data = await get_entity_data_from_api(api, session, endpoint_to_entities)
+
             if backup_entities:
-                data["backup"] = await api.get_backup_runtime_data(session)
+                backup_sensors_active = any(
+                    f"{entry.entry_id}_backup_task_{slugify(entity.task_key)}" not in disabled_unique_ids
+                    for entity in backup_entities
+                )
+                backup_controls_active = any(
+                    f"{entry.entry_id}_{key}" not in disabled_unique_ids
+                    for key in ("backup_task_select", "backup_task_start", "backup_task_stop")
+                )
+                if backup_sensors_active:
+                    data["backup"] = await api.get_backup_runtime_data(session)
+                elif backup_controls_active:
+                    data["backup"] = {
+                        "tasks": await api.get_backup_tasks(session),
+                        "logs": [],
+                    }
+
             return data
         except Exception as err:
             raise UpdateFailed(f"[UGREEN NAS] Configuration entities update error: {err}") from err
+
     #   Create the coordinator
     config_coordinator = DataUpdateCoordinator(
         hass,
@@ -172,22 +208,26 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     #   Build the entity list
     state_entities =  list(ALL_NAS_COMMON_STATE_ENTITIES)
     state_entities += await api.get_nas_specific_status_entities(session)
-    #   Group entities by endpoint to reduce number of API calls, exclude disabled entities
+
+    # Group all state entities by endpoint.
     state_entities_grouped_by_endpoint = defaultdict(list)
-    for entity in state_entities: # reduce number of API calls
-        if f"{entry.entry_id}_{entity.description.key}" not in disabled_unique_ids:
-            state_entities_grouped_by_endpoint[entity.endpoint].append(entity)
+    for entity in state_entities:
+        state_entities_grouped_by_endpoint[entity.endpoint].append(entity)
     _LOGGER.debug("[UGREEN NAS] List of state entities prepared.")
-    #   Create the update function for the corresponding coordinator
-    async def update_state_data() -> dict[str, Any]: # update for coordinator
+
+    # Create the update function for the corresponding coordinator.
+    async def update_state_data() -> dict[str, Any]:
         if not api.nas_online:
             return {}
         try:
             _LOGGER.debug("[UGREEN NAS] Updating state data...")
-            endpoint_to_entities = hass.data[DOMAIN][entry.entry_id]["state_entities_grouped_by_endpoint"]
+            endpoint_to_entities = get_active_endpoint_groups(
+                state_entities_grouped_by_endpoint, get_disabled_unique_ids()
+            )
             return await get_entity_data_from_api(api, session, endpoint_to_entities)
         except Exception as err:
             raise UpdateFailed(f"[UGREEN NAS] State entities update error: {err}") from err
+
     #   Create the coordinator
     state_coordinator = DataUpdateCoordinator(
         hass,
