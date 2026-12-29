@@ -36,23 +36,8 @@
         "data_description": {
           "otp_code": "Der aktuelle 6-stellige Code aus deiner Authenticator-App. Codes laufen schnell ab, bestätige also zügig."
         }
-      }
-    },
-    "error": {
-      "cannot_connect": "Verbindung fehlgeschlagen. Überprüfe IP-Adresse, Port und Netzwerkverbindung.",
-      "invalid_auth": "Verbindungsfehler oder ungültige Anmeldedaten. Netzwerkeinstellungen und Benutzereinstellungen prüfen.",
-      "invalid_entity_prefix": "Ungültiger Gerätename. Er muss mit einem Buchstaben beginnen; danach sind nur Buchstaben, Zahlen und Leerzeichen erlaubt.",
-      "entity_prefix_in_use": "Dieser Gerätename wird bereits von einem anderen UGREEN NAS verwendet.",
-      "unknown": "Ein unbekannter Fehler ist aufgetreten.",
-      "invalid_otp": "Registrierung fehlgeschlagen. Der Code ist möglicherweise abgelaufen oder falsch eingegeben, oder für das Konto ist keine 2FA aktiviert. Prüfe die Protokolle und versuche es mit einem neuen Code."
-    },
-    "abort": {
-      "already_configured": "Dieses UGREEN NAS ist bereits konfiguriert."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
+      },
+      "reconfigure": {
         "title": "UGREEN NAS Einstellungen",
         "description": "Ändere die Verbindungs- und Anmeldeeinstellungen für dein UGREEN NAS.",
         "data": {
@@ -73,44 +58,53 @@
           "use_https": "Verschlüsselte HTTPS-Verbindung benutzen (erfordert HTTPS-Port).",
           "use_otp": "Für normale Änderungen deaktiviert lassen. Aktiviere und speichere nur, wenn das NAS-Konto 2FA verwendet und Home Assistant noch nicht registriert ist oder erneut registriert werden muss. Im nächsten Schritt wirst du nach einem Code gefragt."
         }
-      },
-      "advanced": {
-        "title": "Erweiterte Einstellungen",
-        "description": "Erweiterte Einstellungen und Fine-Tuning für die Integration und das Beispiel-Dashboard.",
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen. Überprüfe IP-Adresse, Port und Netzwerkverbindung.",
+      "invalid_auth": "Verbindungsfehler oder ungültige Anmeldedaten. Netzwerkeinstellungen und Benutzereinstellungen prüfen.",
+      "invalid_entity_prefix": "Ungültiger Gerätename. Er muss mit einem Buchstaben beginnen; danach sind nur Buchstaben, Zahlen und Leerzeichen erlaubt.",
+      "entity_prefix_in_use": "Dieser Gerätename wird bereits von einem anderen UGREEN NAS verwendet.",
+      "unknown": "Ein unbekannter Fehler ist aufgetreten.",
+      "invalid_otp": "Registrierung fehlgeschlagen. Der Code ist möglicherweise abgelaufen oder falsch eingegeben, oder für das Konto ist keine 2FA aktiviert. Prüfe die Protokolle und versuche es mit einem neuen Code."
+    },
+    "abort": {
+      "already_configured": "Dieses UGREEN NAS ist bereits konfiguriert.",
+      "reconfigure_successful": "Die Verbindungseinstellungen wurden erfolgreich aktualisiert.",
+      "unique_id_mismatch": "Das verbundene Gerät ist nicht das ursprünglich konfigurierte NAS."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Schritt 1 - Abfrageintervalle",
         "data": {
           "state_interval": "Auslese-Intervall für Status-Entitäten (5s)",
           "config_interval": "Auslese-Intervall für Konfigurations-Entitäten (60s)",
-          "ws_interval": "Keepalive-API-Pings (20s)",
+          "ws_interval": "Keepalive-API-Pings (20s)"
+        },
+        "data_description": {
+          "state_interval": "Wie oft sollen sich häufig ändernde Werte ausgelesen werden?",
+          "config_interval": "Wie oft sollen sich seltener ändernde Werte ausgelesen werden?",
+          "ws_interval": "Wie oft soll ein API-Keepalive-Ping per WebSocket gesendet werden?"
+        }
+      },
+      "dashboard": {
+        "title": "Schritt 2: Beispiel-Dashboard",
+        "description": "Diese Einstellungen gelten nur für das Beispiel-Dashboard. Wenn du es nicht verwendest, kannst du sie ignorieren.",
+        "data": {
           "dashboard_disk_columns": "[Beispiel-Dashboard] Maximale Anzahl Disk-Spalten pro Zeile (5)",
           "dashboard_pool_columns": "[Beispiel-Dashboard] Maximale Anzahl Pool-Spalten pro Zeile (2)",
           "dashboard_volume_columns": "[Beispiel-Dashboard] Maximale Anzahl Volume-Spalten pro Zeile (2)",
           "dashboard_image_file": "[Beispiel-Dashboard] Name der Bilddatei (default_picture.png)"
         },
         "data_description": {
-          "state_interval": "Wie oft sollen sich häufig ändernde Werte ausgelesen werden?",
-          "config_interval": "Wie oft sollen sich seltener ändernde Werte ausgelesen werden?",
-          "ws_interval": "Wie oft soll ein API-Keepalive-Ping per WebSocket gesendet werden?",
           "dashboard_disk_columns": "Anzahl der Disk-Kacheln dieses NAS, die auf dem Dashboard nebeneinander angezeigt werden.",
           "dashboard_pool_columns": "Anzahl der Pool-Kacheln dieses NAS, die auf dem Dashboard nebeneinander angezeigt werden.",
           "dashboard_volume_columns": "Anzahl der Volume-Kacheln dieses NAS, die auf dem Dashboard nebeneinander angezeigt werden.",
           "dashboard_image_file": "Individuelle Dashboard-Bilddatei für dieses NAS im Ordner www/community/ugreen/."
         }
-      },
-      "otp": {
-        "title": "Vertrauenswürdiges Gerät registrieren",
-        "description": "Gib einen aktuellen Code aus deiner Authenticator-App ein, um diesen Home Assistant beim NAS zu registrieren. Der Code wird sofort verwendet und nicht gespeichert.\n\nAktuelle Geräte-ID: `{client_id}`\n\nDiese ID wird automatisch verwaltet und ist bewusst nicht bearbeitbar. Falls die Anmeldung fehlschlägt, nachdem du die Vertrauensstellung am NAS widerrufen hast, registriere hier einfach erneut.",
-        "data": {
-          "otp_code": "Authenticator-Code"
-        },
-        "data_description": {
-          "otp_code": "Der aktuelle 6-stellige Code. Codes laufen schnell ab, bestätige also zügig."
-        }
       }
-    },
-    "error": {
-      "cannot_connect": "Verbindung fehlgeschlagen. Überprüfe IP-Adresse, Port und Netzwerkverbindung.",
-      "invalid_auth": "Verbindungsfehler oder ungültige Anmeldedaten. Netzwerkeinstellungen und Benutzereinstellungen prüfen.",
-      "invalid_otp": "Registrierung fehlgeschlagen. Der Code ist möglicherweise abgelaufen oder falsch eingegeben. Versuche es mit einem neuen Code."
     }
   }
 }

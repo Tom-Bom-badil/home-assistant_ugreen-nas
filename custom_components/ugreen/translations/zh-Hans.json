@@ -36,23 +36,8 @@
         "data_description": {
           "otp_code": "身份验证器应用中的当前 6 位验证码。验证码很快会过期，请及时提交。"
         }
-      }
-    },
-    "error": {
-      "cannot_connect": "连接失败。请检查 IP 地址、端口和网络连接。",
-      "invalid_auth": "连接错误或凭据无效。请检查网络和用户设置。",
-      "invalid_entity_prefix": "设备名称无效。必须以字母开头；之后只能使用字母、数字和空格。",
-      "entity_prefix_in_use": "此设备名称已被另一台 UGREEN NAS 使用。",
-      "unknown": "发生未知错误。",
-      "invalid_otp": "注册失败。验证码可能已过期或输入错误，或者账户可能未启用 2FA。请检查日志，并使用新的验证码重试。"
-    },
-    "abort": {
-      "already_configured": "此 UGREEN NAS 已配置。"
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
+      },
+      "reconfigure": {
         "title": "UGREEN NAS 设置",
         "description": "更改 UGREEN NAS 的连接和身份验证设置。",
         "data": {
@@ -73,44 +58,53 @@
           "use_https": "使用加密的 HTTPS 连接（需要 HTTPS 端口）。",
           "use_otp": "进行普通更改时请不要勾选此项。仅当 NAS 账户使用 2FA 且 Home Assistant 尚未注册，或需要重新注册时才勾选并保存。下一页将要求输入一次验证码。"
         }
-      },
-      "advanced": {
-        "title": "高级设置",
-        "description": "集成和示例仪表板的高级设置与微调。",
+      }
+    },
+    "error": {
+      "cannot_connect": "连接失败。请检查 IP 地址、端口和网络连接。",
+      "invalid_auth": "连接错误或凭据无效。请检查网络和用户设置。",
+      "invalid_entity_prefix": "设备名称无效。必须以字母开头；之后只能使用字母、数字和空格。",
+      "entity_prefix_in_use": "此设备名称已被另一台 UGREEN NAS 使用。",
+      "unknown": "发生未知错误。",
+      "invalid_otp": "注册失败。验证码可能已过期或输入错误，或者账户可能未启用 2FA。请检查日志，并使用新的验证码重试。"
+    },
+    "abort": {
+      "already_configured": "此 UGREEN NAS 已配置。",
+      "reconfigure_successful": "连接设置已成功更新。",
+      "unique_id_mismatch": "连接的设备不是最初配置的 NAS。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "步骤 1 - 轮询间隔",
         "data": {
           "state_interval": "状态实体轮询间隔（5 秒）",
           "config_interval": "配置实体轮询间隔（60 秒）",
-          "ws_interval": "API 保活 Ping（20 秒）",
+          "ws_interval": "API 保活 Ping（20 秒）"
+        },
+        "data_description": {
+          "state_interval": "多久轮询一次频繁变化的值？",
+          "config_interval": "多久轮询一次变化较少的值？",
+          "ws_interval": "多久通过 WebSocket 发送一次 API 保活 Ping？"
+        }
+      },
+      "dashboard": {
+        "title": "步骤 2：示例仪表板",
+        "description": "这些设置仅适用于示例仪表板。如果不使用该仪表板，可以忽略这些设置。",
+        "data": {
           "dashboard_disk_columns": "[示例仪表板] 每行最大磁盘列数（5）",
           "dashboard_pool_columns": "[示例仪表板] 每行最大存储池列数（2）",
           "dashboard_volume_columns": "[示例仪表板] 每行最大存储卷列数（2）",
           "dashboard_image_file": "[示例仪表板] 图像文件名（default_picture.png）"
         },
         "data_description": {
-          "state_interval": "多久轮询一次频繁变化的值？",
-          "config_interval": "多久轮询一次变化较少的值？",
-          "ws_interval": "多久通过 WebSocket 发送一次 API 保活 Ping？",
           "dashboard_disk_columns": "在仪表板中并排显示的此 NAS 的磁盘磁贴数量。",
           "dashboard_pool_columns": "在仪表板中并排显示的此 NAS 的存储池磁贴数量。",
           "dashboard_volume_columns": "在仪表板中并排显示的此 NAS 的存储卷磁贴数量。",
           "dashboard_image_file": "此 NAS 在 www/community/ugreen/ 文件夹中的专用仪表板图像文件。"
         }
-      },
-      "otp": {
-        "title": "注册受信任设备",
-        "description": "请输入身份验证器应用中的当前验证码，以将此 Home Assistant 注册到 NAS。该验证码会立即使用，且永远不会被保存。\n\n当前设备 ID：`{client_id}`\n\n此 ID 会自动管理，并且有意设置为不可编辑。如果在 NAS 上撤销信任后登录开始失败，只需在此处重新注册即可。",
-        "data": {
-          "otp_code": "身份验证器验证码"
-        },
-        "data_description": {
-          "otp_code": "当前 6 位验证码。验证码很快会过期，请及时提交。"
-        }
       }
-    },
-    "error": {
-      "cannot_connect": "连接失败。请检查 IP 地址、端口和网络连接。",
-      "invalid_auth": "连接错误或凭据无效。请检查网络和用户设置。",
-      "invalid_otp": "注册失败。验证码可能已过期或输入错误。请使用新的验证码重试。"
     }
   }
 }

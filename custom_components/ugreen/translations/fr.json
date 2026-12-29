@@ -36,23 +36,8 @@
         "data_description": {
           "otp_code": "Le code à 6 chiffres actuel de votre application d’authentification. Les codes expirent vite, validez rapidement."
         }
-      }
-    },
-    "error": {
-      "cannot_connect": "Échec de la connexion. Veuillez vérifier l’adresse IP, le port et la connexion réseau.",
-      "invalid_auth": "Erreur de connexion ou identifiants invalides. Veuillez vérifier les paramètres réseau et utilisateur.",
-      "invalid_entity_prefix": "Nom d’appareil invalide. Il doit commencer par une lettre ; ensuite, seuls les lettres, chiffres et espaces sont autorisés.",
-      "entity_prefix_in_use": "Ce nom d’appareil est déjà utilisé par un autre UGREEN NAS.",
-      "unknown": "Une erreur inconnue s’est produite.",
-      "invalid_otp": "Échec de l’enregistrement. Le code a peut-être expiré ou été mal saisi, ou la 2FA n’est pas activée sur le compte. Consultez les journaux et réessayez avec un nouveau code."
-    },
-    "abort": {
-      "already_configured": "Ce UGREEN NAS est déjà configuré."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
+      },
+      "reconfigure": {
         "title": "Paramètres UGREEN NAS",
         "description": "Modifiez les paramètres de connexion et d’authentification de votre UGREEN NAS.",
         "data": {
@@ -73,44 +58,53 @@
           "use_https": "Utiliser une connexion HTTPS chiffrée (nécessite un port HTTPS).",
           "use_otp": "Laissez décoché pour les modifications habituelles. Cochez puis enregistrez uniquement si le compte NAS utilise la 2FA et que Home Assistant n’est pas encore enregistré, ou si vous devez l’enregistrer à nouveau. Un code vous sera demandé à l’écran suivant."
         }
-      },
-      "advanced": {
-        "title": "Paramètres avancés",
-        "description": "Paramètres avancés et réglages fins pour l’intégration et le dashboard d’exemple.",
+      }
+    },
+    "error": {
+      "cannot_connect": "Échec de la connexion. Veuillez vérifier l’adresse IP, le port et la connexion réseau.",
+      "invalid_auth": "Erreur de connexion ou identifiants invalides. Veuillez vérifier les paramètres réseau et utilisateur.",
+      "invalid_entity_prefix": "Nom d’appareil invalide. Il doit commencer par une lettre ; ensuite, seuls les lettres, chiffres et espaces sont autorisés.",
+      "entity_prefix_in_use": "Ce nom d’appareil est déjà utilisé par un autre UGREEN NAS.",
+      "unknown": "Une erreur inconnue s’est produite.",
+      "invalid_otp": "Échec de l’enregistrement. Le code a peut-être expiré ou été mal saisi, ou la 2FA n’est pas activée sur le compte. Consultez les journaux et réessayez avec un nouveau code."
+    },
+    "abort": {
+      "already_configured": "Ce UGREEN NAS est déjà configuré.",
+      "reconfigure_successful": "Les paramètres de connexion ont été mis à jour avec succès.",
+      "unique_id_mismatch": "L’appareil connecté n’est pas le NAS configuré initialement."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Étape 1 - Intervalles d’interrogation",
         "data": {
           "state_interval": "Intervalle d’interrogation des entités d’état (5s)",
           "config_interval": "Intervalle d’interrogation des entités de configuration (60s)",
-          "ws_interval": "Pings API keepalive (20s)",
+          "ws_interval": "Pings API keepalive (20s)"
+        },
+        "data_description": {
+          "state_interval": "À quelle fréquence les valeurs qui changent souvent doivent-elles être interrogées ?",
+          "config_interval": "À quelle fréquence les valeurs qui changent moins souvent doivent-elles être interrogées ?",
+          "ws_interval": "À quelle fréquence un ping API keepalive doit-il être envoyé via WebSocket ?"
+        }
+      },
+      "dashboard": {
+        "title": "Étape 2 : Dashboard d’exemple",
+        "description": "Ces paramètres s’appliquent uniquement au dashboard d’exemple. Si vous ne l’utilisez pas, vous pouvez les ignorer.",
+        "data": {
           "dashboard_disk_columns": "[Dashboard exemple] Nombre max. de colonnes de disques par ligne (5)",
           "dashboard_pool_columns": "[Dashboard exemple] Nombre max. de colonnes de pools par ligne (2)",
           "dashboard_volume_columns": "[Dashboard exemple] Nombre max. de colonnes de volumes par ligne (2)",
           "dashboard_image_file": "[Dashboard exemple] Nom du fichier image (default_picture.png)"
         },
         "data_description": {
-          "state_interval": "À quelle fréquence les valeurs qui changent souvent doivent-elles être interrogées ?",
-          "config_interval": "À quelle fréquence les valeurs qui changent moins souvent doivent-elles être interrogées ?",
-          "ws_interval": "À quelle fréquence un ping API keepalive doit-il être envoyé via WebSocket ?",
           "dashboard_disk_columns": "Nombre de tuiles de disques de ce NAS à afficher côte à côte sur le dashboard.",
           "dashboard_pool_columns": "Nombre de tuiles de pools de ce NAS à afficher côte à côte sur le dashboard.",
           "dashboard_volume_columns": "Nombre de tuiles de volumes de ce NAS à afficher côte à côte sur le dashboard.",
           "dashboard_image_file": "Fichier image individuel du dashboard pour ce NAS dans le dossier www/community/ugreen/."
         }
-      },
-      "otp": {
-        "title": "Enregistrer un appareil de confiance",
-        "description": "Saisissez un code actuel depuis votre application d’authentification pour enregistrer ce Home Assistant auprès du NAS. Le code est utilisé immédiatement et n’est jamais conservé.\n\nIdentifiant actuel de l’appareil : `{client_id}`\n\nCet identifiant est géré automatiquement et n’est volontairement pas modifiable. Si les connexions échouent après la révocation de la confiance sur le NAS, enregistrez-le à nouveau ici.",
-        "data": {
-          "otp_code": "Code d’authentification"
-        },
-        "data_description": {
-          "otp_code": "Le code à 6 chiffres actuel. Les codes expirent vite, validez rapidement."
-        }
       }
-    },
-    "error": {
-      "cannot_connect": "Échec de la connexion. Veuillez vérifier l’adresse IP, le port et la connexion réseau.",
-      "invalid_auth": "Erreur de connexion ou identifiants invalides. Veuillez vérifier les paramètres réseau et utilisateur.",
-      "invalid_otp": "Échec de l’enregistrement. Le code a peut-être expiré ou été mal saisi. Réessayez avec un nouveau code."
     }
   }
 }
