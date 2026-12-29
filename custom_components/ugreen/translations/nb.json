@@ -81,11 +81,15 @@
         "data": {
           "state_interval": "Avlesingsintervall for statusentiteter (5 s)",
           "config_interval": "Avlesingsintervall for konfigurasjonsentiteter (60 s)",
+          "slow_interval": "Oppdateringsintervall for langsomme entiteter (86400 s)",
+          "slow_runtime": "Planlagt oppdateringstidspunkt",
           "ws_interval": "Keepalive-ping til API-et (20 s)"
         },
         "data_description": {
           "state_interval": "Hvor ofte skal verdier som endres ofte, leses av?",
           "config_interval": "Hvor ofte skal verdier som endres sjeldnere, leses av?",
+          "slow_interval": "Intervall i sekunder for data som endres sjelden eller forespørsler som kan vekke disker.",
+          "slow_runtime": "Lokal tid i Home Assistant som utgangspunkt for tidsplanen. Intervaller i hele dager kjøres på dette tidspunktet.",
           "ws_interval": "Hvor ofte skal en keepalive-ping sendes til API-et via WebSocket?"
         }
       },

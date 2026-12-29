@@ -81,11 +81,15 @@
         "data": {
           "state_interval": "Intervallo di polling per le entità di stato (5s)",
           "config_interval": "Intervallo di polling per le entità di configurazione (60s)",
+          "slow_interval": "Intervallo di polling per le entità lente (86400 s)",
+          "slow_runtime": "Orario di polling programmato",
           "ws_interval": "Ping keepalive API (20s)"
         },
         "data_description": {
           "state_interval": "Con quale frequenza devono essere interrogati i valori che cambiano spesso?",
           "config_interval": "Con quale frequenza devono essere interrogati i valori che cambiano meno spesso?",
+          "slow_interval": "Intervallo in secondi per dati che cambiano raramente o richieste che possono riattivare i dischi.",
+          "slow_runtime": "Ora locale di Home Assistant usata come riferimento per la pianificazione. Gli intervalli di giorni interi vengono eseguiti a quest’ora.",
           "ws_interval": "Con quale frequenza deve essere inviato un ping keepalive API tramite WebSocket?"
         }
       },

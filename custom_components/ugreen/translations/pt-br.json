@@ -81,11 +81,15 @@
         "data": {
           "state_interval": "Intervalo de atualização para entidades de estado (5s)",
           "config_interval": "Intervalo de atualização para entidades de configuração (60s)",
+          "slow_interval": "Intervalo de consulta para entidades lentas (86400 s)",
+          "slow_runtime": "Horário de consulta agendado",
           "ws_interval": "Pings keepalive da API (20s)"
         },
         "data_description": {
           "state_interval": "Com que frequência os valores que mudam com frequência devem ser atualizados?",
           "config_interval": "Com que frequência os valores que mudam com menos frequência devem ser atualizados?",
+          "slow_interval": "Intervalo em segundos para dados que mudam raramente ou consultas que podem despertar os discos.",
+          "slow_runtime": "Horário local do Home Assistant usado como referência para o agendamento. Intervalos de dias inteiros são executados nesse horário.",
           "ws_interval": "Com que frequência um ping keepalive da API deve ser enviado via WebSocket?"
         }
       },

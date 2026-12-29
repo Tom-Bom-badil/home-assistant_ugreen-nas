@@ -81,11 +81,15 @@
         "data": {
           "state_interval": "狀態實體輪詢間隔（5 秒）",
           "config_interval": "設定實體輪詢間隔（60 秒）",
+          "slow_interval": "慢速實體的輪詢間隔（86400 秒）",
+          "slow_runtime": "排程輪詢時間",
           "ws_interval": "API 保持連線 Ping（20 秒）"
         },
         "data_description": {
           "state_interval": "多久輪詢一次經常變動的值？",
           "config_interval": "多久輪詢一次較少變動的值？",
+          "slow_interval": "很少變化的資料或可能喚醒磁碟的查詢間隔（秒）。",
+          "slow_runtime": "用作排程基準的 Home Assistant 本地時間。整天間隔的輪詢會在此時間執行。",
           "ws_interval": "多久透過 WebSocket 傳送一次 API 保持連線 Ping？"
         }
       },

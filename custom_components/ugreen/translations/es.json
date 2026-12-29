@@ -81,11 +81,15 @@
         "data": {
           "state_interval": "Intervalo de sondeo para entidades de estado (5s)",
           "config_interval": "Intervalo de sondeo para entidades de configuración (60s)",
+          "slow_interval": "Intervalo de actualización para entidades lentas (86400 s)",
+          "slow_runtime": "Hora de actualización programada",
           "ws_interval": "Pings keepalive de la API (20s)"
         },
         "data_description": {
           "state_interval": "¿Con qué frecuencia deben sondearse los valores que cambian con frecuencia?",
           "config_interval": "¿Con qué frecuencia deben sondearse los valores que cambian con menos frecuencia?",
+          "slow_interval": "Intervalo en segundos para datos que cambian poco o consultas que pueden despertar los discos.",
+          "slow_runtime": "Hora local de Home Assistant que sirve de referencia para la programación. Los intervalos de días completos se ejecutan a esta hora.",
           "ws_interval": "¿Con qué frecuencia debe enviarse un ping keepalive de la API mediante WebSocket?"
         }
       },

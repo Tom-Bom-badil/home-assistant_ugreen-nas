@@ -81,11 +81,15 @@
         "data": {
           "state_interval": "Polling interval for state entities (5s)",
           "config_interval": "Polling interval for configuration entities (60s)",
+          "slow_interval": "Polling interval for slow entities (86400s)",
+          "slow_runtime": "Scheduled polling time",
           "ws_interval": "Keepalive API pings (20s)"
         },
         "data_description": {
           "state_interval": "How often should frequently changing values be polled?",
           "config_interval": "How often should less frequently changing values be polled?",
+          "slow_interval": "Interval in seconds for rarely changing data or queries that may wake disks.",
+          "slow_runtime": "Local time in Home Assistant used as the schedule anchor. Whole-day intervals run at this time.",
           "ws_interval": "How often should an API keepalive ping be sent via WebSocket?"
         }
       },

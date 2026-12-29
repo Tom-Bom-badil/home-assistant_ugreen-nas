@@ -258,17 +258,6 @@ ALL_NAS_COMMON_CONFIG_ENTITIES: List[UgreenEntity] = [  # -- common config entit
     ### Device Info
     UgreenEntity(
         description=EntityDescription(
-            key="type",
-            name="NAS Type",
-            icon="mdi:nas",
-            unit_of_measurement=None,
-        ),
-        endpoint="/ugreen/v1/desktop/components/data?id=desktop.component.SystemStatus",
-        path="data.type",
-        nas_part_category="Device",
-    ),
-    UgreenEntity(
-        description=EntityDescription(
             key="owner",
             name="NAS Owner",
             icon="mdi:account",
@@ -311,77 +300,6 @@ ALL_NAS_COMMON_CONFIG_ENTITIES: List[UgreenEntity] = [  # -- common config entit
         endpoint="/ugreen/v1/firmware/status",
         path="data",
         nas_part_category="Device",
-    ),
-    UgreenEntity(
-        description=EntityDescription(
-            key="model",
-            name="NAS Model",
-            icon="mdi:nas",
-            unit_of_measurement=None,
-        ),
-        endpoint="/ugreen/v1/sysinfo/machine/common",
-        path="data.common.model",
-        nas_part_category="Device",
-    ),
-    UgreenEntity(
-        description=EntityDescription(
-            key="serial",
-            name="NAS Serial",
-            icon="mdi:barcode",
-            unit_of_measurement=None,
-        ),
-        endpoint="/ugreen/v1/sysinfo/machine/common",
-        path="data.common.serial",
-        nas_part_category="Device",
-    ),
-
-    ### Hardware Info
-    UgreenEntity(
-        description=EntityDescription(
-            key="cpu_model",
-            name="CPU Model",
-            icon="mdi:chip",
-            unit_of_measurement=None,
-        ),
-        endpoint="/ugreen/v1/sysinfo/machine/common",
-        path="data.hardware.cpu[0].model",
-        nas_part_category="Hardware",
-    ),
-    UgreenEntity(
-        description=EntityDescription(
-            key="cpu_ghz",
-            name="CPU Speed",
-            icon="mdi:speedometer",
-            unit_of_measurement=UnitOfFrequency.MEGAHERTZ,
-        ),
-        endpoint="/ugreen/v1/sysinfo/machine/common",
-        path="data.hardware.cpu[0].ghz",
-        decimal_places=0,
-        nas_part_category="Hardware",
-    ),
-    UgreenEntity(
-        description=EntityDescription(
-            key="cpu_core",
-            name="CPU Cores",
-            icon="mdi:chip",
-            unit_of_measurement="Cores",
-        ),
-        endpoint="/ugreen/v1/sysinfo/machine/common",
-        path="data.hardware.cpu[0].core",
-        decimal_places=0,
-        nas_part_category="Hardware",
-    ),
-    UgreenEntity(
-        description=EntityDescription(
-            key="cpu_thread",
-            name="CPU Threads",
-            icon="mdi:chip",
-            unit_of_measurement="Threads",
-        ),
-        endpoint="/ugreen/v1/sysinfo/machine/common",
-        path="data.hardware.cpu[0].thread",
-        decimal_places=0,
-        nas_part_category="Hardware",
     ),
 
     ### Runtime info
@@ -830,7 +748,96 @@ ALL_NAS_COMMON_STATE_ENTITIES = [ # -- common status entities --
 ]
 
 
+# Common slow entities (rarely changing or potentially disk-waking data)
+ALL_NAS_COMMON_SLOW_ENTITIES: List[UgreenEntity] = [
+    ### Device Info
+    UgreenEntity(
+        description=EntityDescription(
+            key="type",
+            name="NAS Type",
+            icon="mdi:nas",
+            unit_of_measurement=None,
+        ),
+        endpoint="/ugreen/v1/desktop/components/data?id=desktop.component.SystemStatus",
+        path="data.type",
+        nas_part_category="Device",
+    ),
+    UgreenEntity(
+        description=EntityDescription(
+            key="model",
+            name="NAS Model",
+            icon="mdi:nas",
+            unit_of_measurement=None,
+        ),
+        endpoint="/ugreen/v1/sysinfo/machine/common",
+        path="data.common.model",
+        nas_part_category="Device",
+    ),
+    UgreenEntity(
+        description=EntityDescription(
+            key="serial",
+            name="NAS Serial",
+            icon="mdi:barcode",
+            unit_of_measurement=None,
+        ),
+        endpoint="/ugreen/v1/sysinfo/machine/common",
+        path="data.common.serial",
+        nas_part_category="Device",
+    ),
+
+    ### Hardware Info
+    UgreenEntity(
+        description=EntityDescription(
+            key="cpu_model",
+            name="CPU Model",
+            icon="mdi:chip",
+            unit_of_measurement=None,
+        ),
+        endpoint="/ugreen/v1/sysinfo/machine/common",
+        path="data.hardware.cpu[0].model",
+        nas_part_category="Hardware",
+    ),
+    UgreenEntity(
+        description=EntityDescription(
+            key="cpu_ghz",
+            name="CPU Speed",
+            icon="mdi:speedometer",
+            unit_of_measurement=UnitOfFrequency.MEGAHERTZ,
+        ),
+        endpoint="/ugreen/v1/sysinfo/machine/common",
+        path="data.hardware.cpu[0].ghz",
+        decimal_places=0,
+        nas_part_category="Hardware",
+    ),
+    UgreenEntity(
+        description=EntityDescription(
+            key="cpu_core",
+            name="CPU Cores",
+            icon="mdi:chip",
+            unit_of_measurement="Cores",
+        ),
+        endpoint="/ugreen/v1/sysinfo/machine/common",
+        path="data.hardware.cpu[0].core",
+        decimal_places=0,
+        nas_part_category="Hardware",
+    ),
+    UgreenEntity(
+        description=EntityDescription(
+            key="cpu_thread",
+            name="CPU Threads",
+            icon="mdi:chip",
+            unit_of_measurement="Threads",
+        ),
+        endpoint="/ugreen/v1/sysinfo/machine/common",
+        path="data.hardware.cpu[0].thread",
+        decimal_places=0,
+        nas_part_category="Hardware",
+    ),
+]
+
+
 # Entities for actions available on any NAS: Shutdown, reboot, fan modes, power."""
+
 ALL_NAS_COMMON_BUTTON_ENTITIES: List[UgreenEntity] = [ # -- buttons --
 
     UgreenEntity(

@@ -81,11 +81,15 @@
         "data": {
           "state_interval": "Lekérdezési időköz az állapot entitásokhoz (5s)",
           "config_interval": "Lekérdezési időköz a konfigurációs entitásokhoz (60s)",
+          "slow_interval": "Lassan változó entitások lekérdezési időköze (86400 mp)",
+          "slow_runtime": "Ütemezett lekérdezési időpont",
           "ws_interval": "Keepalive API pingek (20s)"
         },
         "data_description": {
           "state_interval": "Milyen gyakran legyenek lekérdezve a gyakran változó értékek?",
           "config_interval": "Milyen gyakran legyenek lekérdezve a ritkábban változó értékek?",
+          "slow_interval": "Időköz másodpercben a ritkán változó adatokhoz vagy a lemezeket felébreszthető lekérdezésekhez.",
+          "slow_runtime": "A Home Assistant helyi időpontja az ütemezés alapjaként. Az egész napos időközök lekérdezései ebben az időpontban futnak.",
           "ws_interval": "Milyen gyakran legyen API keepalive ping küldve WebSocketen keresztül?"
         }
       },

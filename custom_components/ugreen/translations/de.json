@@ -81,11 +81,15 @@
         "data": {
           "state_interval": "Auslese-Intervall für Status-Entitäten (5s)",
           "config_interval": "Auslese-Intervall für Konfigurations-Entitäten (60s)",
+          "slow_interval": "Abfrageintervall für langsam veränderliche Entitäten (86400 s)",
+          "slow_runtime": "Geplante Abfragezeit",
           "ws_interval": "Keepalive-API-Pings (20s)"
         },
         "data_description": {
           "state_interval": "Wie oft sollen sich häufig ändernde Werte ausgelesen werden?",
           "config_interval": "Wie oft sollen sich seltener ändernde Werte ausgelesen werden?",
+          "slow_interval": "Intervall in Sekunden für selten veränderliche Daten oder Abfragen, die Festplatten aufwecken könnten.",
+          "slow_runtime": "Lokale Uhrzeit in Home Assistant als Ausgangspunkt des Zeitplans. Intervalle in ganzen Tagen werden zu dieser Uhrzeit ausgeführt.",
           "ws_interval": "Wie oft soll ein API-Keepalive-Ping per WebSocket gesendet werden?"
         }
       },

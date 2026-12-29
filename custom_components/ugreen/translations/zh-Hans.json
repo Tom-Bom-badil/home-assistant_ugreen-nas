@@ -81,11 +81,15 @@
         "data": {
           "state_interval": "状态实体轮询间隔（5 秒）",
           "config_interval": "配置实体轮询间隔（60 秒）",
+          "slow_interval": "慢速实体的轮询间隔（86400 秒）",
+          "slow_runtime": "计划轮询时间",
           "ws_interval": "API 保活 Ping（20 秒）"
         },
         "data_description": {
           "state_interval": "多久轮询一次频繁变化的值？",
           "config_interval": "多久轮询一次变化较少的值？",
+          "slow_interval": "很少变化的数据或可能唤醒磁盘的查询的间隔（秒）。",
+          "slow_runtime": "用作计划基准的 Home Assistant 本地时间。整天间隔的轮询将在此时间执行。",
           "ws_interval": "多久通过 WebSocket 发送一次 API 保活 Ping？"
         }
       },

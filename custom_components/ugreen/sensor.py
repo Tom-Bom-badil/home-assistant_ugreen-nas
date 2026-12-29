@@ -145,6 +145,8 @@ async def async_setup_entry(
     config_entities = hass.data[DOMAIN][entry.entry_id]["config_entities"]
     state_coordinator = hass.data[DOMAIN][entry.entry_id]["state_coordinator"]
     state_entities = hass.data[DOMAIN][entry.entry_id]["state_entities"]
+    slow_coordinator = hass.data[DOMAIN][entry.entry_id]["slow_coordinator"]
+    slow_entities = hass.data[DOMAIN][entry.entry_id]["slow_entities"]
 
     # --- get NAS DNS name once from "NAS Name" entity ---
     nas_device_id = ""
@@ -169,6 +171,12 @@ async def async_setup_entry(
         for entity in state_entities
     ]
 
+    # Slow sensors (scheduled polling)
+    slow_sensors = [
+        UgreenNasSensor(hass, entry.entry_id, slow_coordinator, entity)
+        for entity in slow_entities
+    ]
+
     # Backup sensors (one sensor per configured UGOS backup task)
     backup_entities = hass.data[DOMAIN][entry.entry_id].get("backup_entities") or []
     backup_sensors = [
@@ -177,7 +185,7 @@ async def async_setup_entry(
         if isinstance(entity, UgreenBackupTaskEntity)
     ]
 
-    async_add_entities(config_sensors + state_sensors + backup_sensors)
+    async_add_entities(config_sensors + state_sensors + slow_sensors + backup_sensors)
 
     # --------------------------------------------------------------------------
     # One summary entity per Pool / Volume / Disk / Cache under NAS root
@@ -783,6 +791,7 @@ class UgreenNasRootObjectSummary(CoordinatorEntity, SensorEntity):
         self._entry_id = entry_id
         self._status = status_coord
         self._config = config_coord
+        self._slow = hass.data[DOMAIN][entry_id]["slow_coordinator"]
         self._kind = match_kind                   # "pool" | "volume" | "disk"
         self._mk = match_key                      # (p,) | (p,v) | (global_index,)
         self._nas_device_id = _get_entity_prefix_slug(hass, entry_id)
@@ -804,9 +813,11 @@ class UgreenNasRootObjectSummary(CoordinatorEntity, SensorEntity):
         self._attr_device_info = build_device_info(hass, entry_id, key="root")
 
     async def async_added_to_hass(self) -> None:
-        # refresh on BOTH coordinators
+        # Refresh when data from any relevant coordinator changes.
         self.async_on_remove(self._status.async_add_listener(self._refresh))
         self.async_on_remove(self._config.async_add_listener(self._refresh))
+        if self.hass.data[DOMAIN][self._entry_id]["slow_entities"]:
+            self.async_on_remove(self._slow.async_add_listener(self._refresh))
         self._rebuild()
         self.async_write_ha_state()
 
@@ -910,8 +921,8 @@ class UgreenNasRootObjectSummary(CoordinatorEntity, SensorEntity):
         return unique_id[len(prefix):] if unique_id.startswith(prefix) else unique_id
 
     def _coordinator_value(self, key: str) -> object:
-        """Return the unformatted value from either coordinator."""
-        for coordinator in (self._config, self._status):
+        """Return the unformatted value from the coordinators."""
+        for coordinator in (self._config, self._status, self._slow):
             data = coordinator.data or {}
             if key in data:
                 return data[key]

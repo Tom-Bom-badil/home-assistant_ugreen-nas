@@ -81,11 +81,15 @@
         "data": {
           "state_interval": "状態エンティティのポーリング間隔（5 秒）",
           "config_interval": "構成エンティティのポーリング間隔（60 秒）",
+          "slow_interval": "変化の少ないエンティティのポーリング間隔（86400秒）",
+          "slow_runtime": "ポーリング予定時刻",
           "ws_interval": "キープアライブ API Ping（20 秒）"
         },
         "data_description": {
           "state_interval": "頻繁に変化する値を取得する間隔。",
           "config_interval": "変化の少ない値を取得する間隔。",
+          "slow_interval": "変化の少ないデータやディスクを起動させる可能性がある問い合わせの間隔（秒）。",
+          "slow_runtime": "スケジュールの基準となる Home Assistant のローカル時刻です。間隔が整数日単位の場合はこの時刻に実行されます。",
           "ws_interval": "WebSocket 経由で API キープアライブ Ping を送信する間隔。"
         }
       },

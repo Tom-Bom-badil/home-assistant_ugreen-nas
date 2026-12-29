@@ -81,11 +81,15 @@
         "data": {
           "state_interval": "상태 엔터티 폴링 간격(5초)",
           "config_interval": "구성 엔터티 폴링 간격(60초)",
+          "slow_interval": "변화가 적은 엔티티의 폴링 간격(86400초)",
+          "slow_runtime": "예약된 폴링 시간",
           "ws_interval": "연결 유지 API 핑(20초)"
         },
         "data_description": {
           "state_interval": "자주 변경되는 값을 얼마나 자주 폴링할지 설정합니다.",
           "config_interval": "덜 자주 변경되는 값을 얼마나 자주 폴링할지 설정합니다.",
+          "slow_interval": "변화가 드문 데이터 또는 디스크를 깨울 수 있는 쿼리의 간격(초)입니다.",
+          "slow_runtime": "일정 기준으로 사용할 Home Assistant의 현지 시간입니다. 일 단위 간격은 이 시간에 실행됩니다.",
           "ws_interval": "WebSocket을 통해 API 연결 유지 핑을 얼마나 자주 보낼지 설정합니다."
         }
       },

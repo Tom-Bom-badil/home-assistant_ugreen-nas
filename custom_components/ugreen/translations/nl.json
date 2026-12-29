@@ -81,11 +81,15 @@
         "data": {
           "state_interval": "Pollinginterval voor statusentiteiten (5 s)",
           "config_interval": "Pollinginterval voor configuratie-entiteiten (60 s)",
+          "slow_interval": "Pollinginterval voor trage entiteiten (86400 s)",
+          "slow_runtime": "Geplande pollingtijd",
           "ws_interval": "Keepalive-API-pings (20 s)"
         },
         "data_description": {
           "state_interval": "Hoe vaak moeten vaak veranderende waarden worden uitgelezen?",
           "config_interval": "Hoe vaak moeten minder vaak veranderende waarden worden uitgelezen?",
+          "slow_interval": "Interval in seconden voor zelden veranderende gegevens of verzoeken die schijven kunnen wekken.",
+          "slow_runtime": "Lokale tijd in Home Assistant als uitgangspunt voor de planning. Intervallen van hele dagen worden op dit tijdstip uitgevoerd.",
           "ws_interval": "Hoe vaak moet via WebSocket een API-keepalive-ping worden verzonden?"
         }
       },

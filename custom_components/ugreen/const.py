@@ -20,12 +20,16 @@ CONF_CLIENT_ID = "client_id"
 
 CONF_STATE_INTERVAL = "state_interval"
 CONF_CONFIG_INTERVAL = "config_interval"
+CONF_SLOW_INTERVAL = "slow_interval"
+CONF_SLOW_RUNTIME = "slow_runtime"
 CONF_WS_INTERVAL = "ws_interval"
 CONF_ENTITY_PREFIX = "entity_prefix"
 CONF_STANDALONE_DISKS = "standalone_disks"
 
 DEFAULT_SCAN_INTERVAL_CONFIG = 60  # config entities = 60 seconds
 DEFAULT_SCAN_INTERVAL_STATE = 5  # status entities = 5 seconds
+DEFAULT_SCAN_INTERVAL_SLOW = 86400  # slow entities = 1 day
+DEFAULT_SLOW_RUNTIME = "18:00:00"
 DEFAULT_SCAN_INTERVAL_WS = 20  # keep-alive ping for websocket = 20 seconds
 DEFAULT_ENTITY_PREFIX = "UGREEN NAS"
 

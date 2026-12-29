@@ -81,11 +81,15 @@
         "data": {
           "state_interval": "Intervalle d’interrogation des entités d’état (5s)",
           "config_interval": "Intervalle d’interrogation des entités de configuration (60s)",
+          "slow_interval": "Intervalle d’interrogation des entités lentes (86400 s)",
+          "slow_runtime": "Heure d’interrogation planifiée",
           "ws_interval": "Pings API keepalive (20s)"
         },
         "data_description": {
           "state_interval": "À quelle fréquence les valeurs qui changent souvent doivent-elles être interrogées ?",
           "config_interval": "À quelle fréquence les valeurs qui changent moins souvent doivent-elles être interrogées ?",
+          "slow_interval": "Intervalle en secondes pour les données qui changent rarement ou les requêtes susceptibles de réveiller les disques.",
+          "slow_runtime": "Heure locale de Home Assistant servant de référence. Les intervalles en jours entiers sont exécutés à cette heure.",
           "ws_interval": "À quelle fréquence un ping API keepalive doit-il être envoyé via WebSocket ?"
         }
       },

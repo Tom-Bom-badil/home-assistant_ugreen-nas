@@ -1,11 +1,12 @@
 import logging, aiohttp
 import voluptuous as vol
+from datetime import time
 from uuid import uuid4
 from typing import Any, Optional
 
 from homeassistant import config_entries
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.selector import NumberSelector, NumberSelectorConfig
+from homeassistant.helpers.selector import NumberSelector, NumberSelectorConfig, TimeSelector
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from homeassistant.util import slugify
 
@@ -22,6 +23,8 @@ from .const import (
     CONF_CLIENT_ID,
     CONF_STATE_INTERVAL,
     CONF_CONFIG_INTERVAL,
+    CONF_SLOW_INTERVAL,
+    CONF_SLOW_RUNTIME,
     CONF_WS_INTERVAL,
     CONF_ENTITY_PREFIX,
     CONF_DISCOVERY_HOSTNAME,
@@ -32,6 +35,8 @@ from .const import (
     DEFAULT_ENTITY_PREFIX,
     DEFAULT_SCAN_INTERVAL_STATE,
     DEFAULT_SCAN_INTERVAL_CONFIG,
+    DEFAULT_SCAN_INTERVAL_SLOW,
+    DEFAULT_SLOW_RUNTIME,
     DEFAULT_SCAN_INTERVAL_WS,
     DEFAULT_DASHBOARD_DISK_COLUMNS,
     DEFAULT_DASHBOARD_POOL_COLUMNS,
@@ -505,7 +510,11 @@ class UgreenNasOptionsFlowHandler(config_entries.OptionsFlowWithReload):
     ) -> config_entries.ConfigFlowResult:
         """Handle polling intervals."""
         if user_input is not None:
-            self._pending_options = dict(user_input)
+            self._pending_options = {
+                **user_input,
+                CONF_SLOW_INTERVAL: int(user_input[CONF_SLOW_INTERVAL]),
+                CONF_SLOW_RUNTIME: time.fromisoformat(user_input[CONF_SLOW_RUNTIME]).isoformat(),
+            }
             return await self.async_step_dashboard()
 
         return self.async_show_form(
@@ -530,6 +539,19 @@ class UgreenNasOptionsFlowHandler(config_entries.OptionsFlowWithReload):
                     ): NumberSelector(
                         NumberSelectorConfig(min=60, max=86400, step=1, mode="box")
                     ),
+                    vol.Required(
+                        CONF_SLOW_INTERVAL,
+                        default=self._get_value(
+                            CONF_SLOW_INTERVAL,
+                            DEFAULT_SCAN_INTERVAL_SLOW,
+                        ),
+                    ): NumberSelector(
+                        NumberSelectorConfig(min=3600, max=604800, step=1, mode="box")
+                    ),
+                    vol.Required(
+                        CONF_SLOW_RUNTIME,
+                        default=self._get_value(CONF_SLOW_RUNTIME, DEFAULT_SLOW_RUNTIME),
+                    ): TimeSelector(),
                     # Uncomment to show API ping frequency in configuration window
                     # vol.Optional(
                     #     CONF_WS_INTERVAL,
@@ -552,6 +574,8 @@ class UgreenNasOptionsFlowHandler(config_entries.OptionsFlowWithReload):
         defaults = {
             CONF_STATE_INTERVAL: DEFAULT_SCAN_INTERVAL_STATE,
             CONF_CONFIG_INTERVAL: DEFAULT_SCAN_INTERVAL_CONFIG,
+            CONF_SLOW_INTERVAL: DEFAULT_SCAN_INTERVAL_SLOW,
+            CONF_SLOW_RUNTIME: DEFAULT_SLOW_RUNTIME,
             CONF_DASHBOARD_DISK_COLUMNS: DEFAULT_DASHBOARD_DISK_COLUMNS,
             CONF_DASHBOARD_POOL_COLUMNS: DEFAULT_DASHBOARD_POOL_COLUMNS,
             CONF_DASHBOARD_VOLUME_COLUMNS: DEFAULT_DASHBOARD_VOLUME_COLUMNS,

@@ -81,11 +81,15 @@
         "data": {
           "state_interval": "Tilaentiteettien kyselyväli (5 s)",
           "config_interval": "Määritysentiteettien kyselyväli (60 s)",
+          "slow_interval": "Hitaasti muuttuvien entiteettien kyselyväli (86400 s)",
+          "slow_runtime": "Ajastettu kyselyaika",
           "ws_interval": "API:n keepalive-pingit (20 s)"
         },
         "data_description": {
           "state_interval": "Kuinka usein usein muuttuvat arvot kysellään?",
           "config_interval": "Kuinka usein harvemmin muuttuvat arvot kysellään?",
+          "slow_interval": "Kyselyväli sekunteina harvoin muuttuville tiedoille tai kyselyille, jotka voivat herättää levyjä.",
+          "slow_runtime": "Home Assistantin paikallinen kellonaika, johon aikataulu perustuu. Kokonaisten päivien kyselyvälit suoritetaan tähän aikaan.",
           "ws_interval": "Kuinka usein API:n keepalive-ping lähetetään WebSocketin kautta?"
         }
       },
