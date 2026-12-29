@@ -33,7 +33,7 @@ from homeassistant.const import (
     UnitOfInformation, UnitOfTime, UnitOfFrequency
 )
 
-from .const import BACKUP_ENTITY_CATEGORY
+from .const import BACKUP_ENTITY_CATEGORY, UPS_CONFIG_ENDPOINT
 
 
 @dataclass
@@ -109,13 +109,8 @@ def NAS_SPECIFIC_CONFIG_REGISTRY() -> list[dict[str, Any]]:
         ),
         dict(
             key="UPS",
-            kind="list",
-            templates=NAS_SPECIFIC_CONFIG_TEMPLATES_UPS,
-            endpoint="/ugreen/v1/sysinfo/machine/common",
-            list_path="data.hardware.ups",
-            prefix_key_base="UPS",
-            prefix_name_base="UPS",
-            category="UPS",
+            kind="custom",
+            builder="_get_dynamic_config_entities_ups",
         ),
         # Count-driven sections (no list_path)
         dict(
@@ -182,13 +177,8 @@ def NAS_SPECIFIC_STATUS_REGISTRY() -> list[dict[str, Any]]:
         ),
         dict(
             key="UPS",
-            kind="count",
-            templates=NAS_SPECIFIC_STATUS_TEMPLATES_UPS,
-            endpoint="/ugreen/v1/taskmgr/stat/get_all",
-            count=lambda c: 1 if c.get("has_ups") else 0,
-            prefix_key_base="ups",
-            prefix_name_base="UPS",
-            category="Status",
+            kind="custom",
+            builder="_get_dynamic_status_entities_ups",
         ),
         dict(
             key="RAM",
@@ -1227,8 +1217,38 @@ NAS_SPECIFIC_CONFIG_TEMPLATES_UPS: List[UgreenEntity] = [ # -- UPS --
     ),
 ]
 
+# Native UPS data: keep the original three keys and names for existing installations.
+# All native UPS sensors share the same state-coordinator endpoint.
 NAS_SPECIFIC_STATUS_TEMPLATES_UPS: list[UgreenEntity] = [
-    # Intentionally empty for now.
+    UgreenEntity(
+        description=EntityDescription(
+            key=f"UPS_{key}",
+            name=f"UPS {name}",
+            icon=icon,
+            unit_of_measurement=unit,
+        ),
+        endpoint=UPS_CONFIG_ENDPOINT,
+        path=path,
+        decimal_places=0,
+        nas_part_category="UPS",
+    )
+    for key, name, icon, unit, path in (
+        ("model", "Model", "mdi:power-plug-battery", None, "data.ups_info.product_mode"),
+        ("vendor", "Vendor", "mdi:factory", None, "data.ups_info.supplier"),
+        ("power_free", "Power Remaining", "mdi:power-plug-battery", PERCENTAGE, "data.ups_info.battery_capacity"),
+        ("battery_low", "Battery Low Threshold", "mdi:battery-low", PERCENTAGE, "data.ups_info.battery_capacity_low"),
+        ("runtime", "Estimated Runtime", "mdi:timer-outline", None, "data.ups_info.estimate_supply_time"),
+        ("runtime_raw", "Estimated Runtime (raw)", "mdi:timer-outline", UnitOfTime.SECONDS, "data.ups_info.estimate_supply_time"),
+        ("standby_time", "Estimated Standby In", "mdi:timer-sand", None, "data.ups_info.enter_standby_time"),
+        ("standby_time_raw", "Estimated Standby In (raw)", "mdi:timer-sand", UnitOfTime.SECONDS, "data.ups_info.enter_standby_time"),
+        ("power_source", "Power Source", "mdi:power-plug", None, "calculated:ups_power_source"),
+        ("connection_status", "Connection Status", "mdi:connection", None, "calculated:ups_connected"),
+        ("usb_connected", "USB Connection", "mdi:usb", None, "data.usb_ups_connected"),
+        ("snmp_connected", "SNMP Connection", "mdi:lan-connect", None, "data.snmp_ups_connected"),
+        ("nut_connected", "NUT Connection", "mdi:lan-connect", None, "data.nut_ups_connected"),
+        ("nut_server", "NUT Server", "mdi:server-network", None, "data.nut_server_enable"),
+        ("firmware_version", "Firmware Version", "mdi:chip", None, "data.ups_firmware_info.ups_firmware_version"),
+    )
 ]
 
 
@@ -2011,3 +2031,4 @@ NAS_SPECIFIC_CONFIG_TEMPLATES_STORAGE_CACHE: list[UgreenEntity] = [
         nas_part_category="Cache",
     ),
 ]
+

@@ -87,6 +87,10 @@ def _get_statistics_meta(
     if key.endswith("_power_free"):
         return SensorStateClass.MEASUREMENT, SensorDeviceClass.BATTERY
 
+    # Only the raw UPS durations are numeric sensors.
+    if key in {"UPS_runtime_raw", "UPS_standby_time_raw"}:
+        return None, SensorDeviceClass.DURATION
+
     # Percentages: CPU / RAM / SoC-accelerator usage.
     if key in {"cpu_usage", "mem_usage", "gpu_usage", "npu_usage", "vpu_encode", "vpu_decode"}:
         return SensorStateClass.MEASUREMENT, None
@@ -1160,3 +1164,4 @@ class UgreenNasRootObjectSummary(CoordinatorEntity, SensorEntity):
     def _refresh(self) -> None:
         self._rebuild()
         self.async_write_ha_state()
+

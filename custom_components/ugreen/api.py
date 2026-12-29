@@ -8,7 +8,10 @@ from aiohttp import WSMsgType, ClientError, ClientResponseError
 from homeassistant.helpers.entity import EntityDescription
 from homeassistant.const import UnitOfInformation
 
-from .utils import make_entities, apply_templates
+from .const import UPS_CONFIG_ENDPOINT
+from .utils import (
+    make_entities, apply_templates, extract_value_from_path, get_ups_data, ups_connected,
+)
 
 from .entities import (
     UgreenBackupTaskEntity,
@@ -52,6 +55,7 @@ class UgreenApiClient:
     _QUIET_404_ENDPOINTS = {
         "/ugreen/v2/web/syncbackup/task/list",
         "/ugreen/v1/web/sync/general/get",
+        UPS_CONFIG_ENDPOINT,
     }
 
     _STANDALONE_DISK_FIELDS = (
@@ -107,6 +111,7 @@ class UgreenApiClient:
         # Dynamic entity caches (used in count_* and DISCOVER_NAS_SPECIFIC_*)
         self._dynamic_entity_counts: dict[str, Any] | None = None
         self._dynamic_entity_counts_lock = asyncio.Lock()
+        self._native_ups_entities: list[UgreenEntity] = []
 
         # Disable SSL certificate checking
         self._ssl = (False if self.scheme == "https" else None)
@@ -1145,6 +1150,45 @@ class UgreenApiClient:
 
         return entities
 
+    async def _get_dynamic_config_entities_ups(self, session: aiohttp.ClientSession) -> list[UgreenEntity]:
+        """Discover native UPS support, retaining the legacy sysinfo entities as fallback."""
+        legacy = await make_entities(
+            fetch=lambda endpoint: self.get(session, endpoint),
+            templates=NAS_SPECIFIC_CONFIG_TEMPLATES_UPS,
+            endpoint="/ugreen/v1/sysinfo/machine/common",
+            list_path="data.hardware.ups",
+            prefix_key_base="UPS",
+            prefix_name_base="UPS",
+            category="UPS",
+        )
+        self._native_ups_entities = []
+        # The native endpoint reports a single UPS. Preserve existing indexed IDs.
+        if len(legacy) > len(NAS_SPECIFIC_CONFIG_TEMPLATES_UPS):
+            return legacy
+
+        response = await self.get(session, UPS_CONFIG_ENDPOINT)
+        data = get_ups_data(response)
+        if (
+            ups_connected(data) is not True
+            or not isinstance(data.get("ups_info"), dict)
+            or not data["ups_info"]
+        ):
+            return legacy
+
+        # Create optional sensors only when their fields are exposed by this UGOS version.
+        self._native_ups_entities = [
+            entity for entity in NAS_SPECIFIC_STATUS_TEMPLATES_UPS
+            if entity.path.startswith("calculated:")
+            or entity.description.key in {"UPS_model", "UPS_vendor", "UPS_power_free"}
+            or extract_value_from_path(response, entity.path) not in (None, "")
+            or (entity.description.key == "UPS_firmware_version" and data.get("support_upgrade") is True)
+        ]
+        return []
+
+    async def _get_dynamic_status_entities_ups(self, session: aiohttp.ClientSession) -> list[UgreenEntity]:
+        """Return the native UPS sensors discovered during configuration setup."""
+        return self._native_ups_entities
+
     async def _get_dynamic_config_entities_lan(self, session: aiohttp.ClientSession) -> List[UgreenEntity]:
         """Create LAN config entities from iface/list.
 
@@ -1605,3 +1649,4 @@ class UgreenApiClient:
     # async def get_dynamic_status_entities_storage_volume(self, session) -> list[UgreenEntity]:
     #     """Create STORAGE VOLUME status entities (templated) – currently none."""
     #     return []
+

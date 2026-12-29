@@ -6,6 +6,7 @@ PLATFORMS = ["sensor", "button", "select", "text"]
 STORAGE_TECHNOLOGY = "Linux mdadm"
 CACHE_TECHNOLOGY = "Linux lvm-v1"
 BACKUP_ENTITY_CATEGORY = "Backup"
+UPS_CONFIG_ENDPOINT = "/ugreen/v1/hardware/ups/config"
 
 CONF_UGREEN_HOST = "ugreen_host"
 CONF_UGREEN_PORT = "ugreen_port"
@@ -64,3 +65,4 @@ UGOS_FIRMWARE_LANGUAGES = {
     "zh-Hant": "zh-TW",
     "zh": "zh-CN",
 }
+
