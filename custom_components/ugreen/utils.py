@@ -448,6 +448,11 @@ async def get_entity_data_from_api(
 
                 if endpoint_str == UPS_CONFIG_ENDPOINT:
                     value = _extract_ups_value(response, entity)
+                elif entity.description.key in ("online_status", "ugos_update_available", "ugos_app_updates"):
+                    value = (
+                        extract_value_from_path(response, path)
+                        if isinstance(response, dict) and response.get("code") == 200 else None
+                    )
                 elif not path.startswith("calculated:"):
                     value = extract_value_from_path(response, path)
                 elif path.startswith("calculated:ram_total_size"):

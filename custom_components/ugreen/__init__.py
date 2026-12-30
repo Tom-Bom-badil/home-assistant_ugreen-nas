@@ -27,7 +27,8 @@ from .entities import (
     ALL_NAS_COMMON_CONFIG_ENTITIES,
     ALL_NAS_COMMON_STATE_ENTITIES,
     ALL_NAS_COMMON_SLOW_ENTITIES,
-    ALL_NAS_COMMON_BUTTON_ENTITIES
+    ALL_NAS_COMMON_BUTTON_ENTITIES,
+    ONLINE_STATUS_ENTITY,
 )
 from .const import (
     DOMAIN,
@@ -361,12 +362,34 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if not slow_entities or not api.nas_online:
             return {}
         try:
+            disabled_unique_ids = get_disabled_unique_ids()
             endpoint_to_entities = get_active_endpoint_groups(
-                slow_entities_grouped_by_endpoint, get_disabled_unique_ids()
+                slow_entities_grouped_by_endpoint, disabled_unique_ids
             )
             if not endpoint_to_entities:
                 return {}
-            return await get_entity_data_from_api(api, session, endpoint_to_entities)
+
+            update_checks_active = any(
+                entity.description.key in ("ugos_update_available", "ugos_app_updates")
+                for entities in endpoint_to_entities.values()
+                for entity in entities
+            )
+            if update_checks_active:
+                online_data = config_coordinator.data or {}
+                # If the online-status sensor is disabled, check only when needed.
+                if (
+                    f"{entry.entry_id}_online_status" in disabled_unique_ids
+                    or "online_status" not in online_data
+                ):
+                    online_data = await get_entity_data_from_api(
+                        api, session, {ONLINE_STATUS_ENTITY.endpoint: [ONLINE_STATUS_ENTITY]}
+                    )
+                online = online_data.get("online_status")
+
+            data = await get_entity_data_from_api(api, session, endpoint_to_entities)
+            if update_checks_active:
+                data["update_check_online"] = online
+            return data
         except Exception as err:
             raise UpdateFailed(f"[UGREEN NAS] Slow entities update error: {err}") from err
 

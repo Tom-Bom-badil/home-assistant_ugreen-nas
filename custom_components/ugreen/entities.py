@@ -229,6 +229,19 @@ def NAS_SPECIFIC_STATUS_REGISTRY() -> list[dict[str, Any]]:
     ]
 
 
+ONLINE_STATUS_ENTITY = UgreenEntity(
+    description=EntityDescription(
+        key="online_status",
+        name="Online Status",
+        icon="mdi:wan",
+        unit_of_measurement=None,
+    ),
+    endpoint="/ugreen/v1/app/network/status",
+    path="data.online",
+    nas_part_category="Network",
+)
+
+
 # Common sensors available in all models - name, serial etc. Updated every 60s.
 ALL_NAS_COMMON_CONFIG_ENTITIES: List[UgreenEntity] = [  # -- common config entities --
 
@@ -280,17 +293,9 @@ ALL_NAS_COMMON_CONFIG_ENTITIES: List[UgreenEntity] = [  # -- common config entit
         path="data.common.system_version",
         nas_part_category="Device",
     ),
-    UgreenEntity(
-        description=EntityDescription(
-            key="ugos_update_available",
-            name="Update Available",
-            icon="mdi:update",
-            unit_of_measurement=None,
-        ),
-        endpoint="/ugreen/v1/firmware/status",
-        path="data",
-        nas_part_category="Device",
-    ),
+
+    ### Network
+    ONLINE_STATUS_ENTITY,
 
     ### Runtime info
     UgreenEntity(
@@ -741,6 +746,28 @@ ALL_NAS_COMMON_STATE_ENTITIES = [ # -- common status entities --
 # Common slow entities (rarely changing or potentially disk-waking data)
 ALL_NAS_COMMON_SLOW_ENTITIES: List[UgreenEntity] = [
     ### Device Info
+    UgreenEntity(
+        description=EntityDescription(
+            key="ugos_update_available",
+            name="UGOS Update Available",
+            icon="mdi:update",
+            unit_of_measurement=None,
+        ),
+        endpoint="/ugreen/v1/firmware/status",
+        path="data",
+        nas_part_category="Device",
+    ),
+    UgreenEntity(
+        description=EntityDescription(
+            key="ugos_app_updates",
+            name="UGOS App Updates",
+            icon="mdi:application-cog-outline",
+            unit_of_measurement=None,
+        ),
+        endpoint="/ugreen/v1/app/need_update/list",
+        path="data.result",
+        nas_part_category="Device",
+    ),
     UgreenEntity(
         description=EntityDescription(
             key="type",

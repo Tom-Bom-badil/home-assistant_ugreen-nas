@@ -626,6 +626,35 @@ def _firmware_update_attributes(data: object, language: str) -> dict[str, str]:
     }
 
 
+def _app_update_names(raw: object) -> list[str] | None:
+    """Return the reported app names, or None for an invalid update response."""
+    if not isinstance(raw, list):
+        return None
+
+    names = []
+    for app in raw:
+        if not isinstance(app, dict):
+            return None
+        translations = app.get("i18n")
+        name = next(
+            (
+                item["name"].strip()
+                for item in (translations if isinstance(translations, list) else [])
+                if isinstance(item, dict)
+                and isinstance(item.get("name"), str)
+                and item["name"].strip()
+            ),
+            None,
+        )
+        if not name:
+            app_id = app.get("appId")
+            if not isinstance(app_id, str) or not app_id.strip():
+                return None
+            name = app_id.strip()
+        names.append(name)
+    return sorted(names, key=str.casefold)
+
+
 # --------------------------------------------------------------------------------------
 # Regular sensors
 # --------------------------------------------------------------------------------------
@@ -644,7 +673,12 @@ class UgreenNasSensor(CoordinatorEntity, SensorEntity):
         self._nas_device_id = hass.data[DOMAIN][self._entry_id].get("nas_device_id", "")
         entity_prefix = _get_entity_prefix(hass, entry_id)
         self._attr_name = f"{entity_prefix} {endpoint.description.name}"
-        self.entity_id = async_generate_entity_id("sensor.{}", self._attr_name, hass=self.hass)
+        # Keep the legacy firmware entity ID for the example dashboard.
+        entity_id_name = (
+            f"{entity_prefix} Update Available"
+            if self._key == "ugos_update_available" else self._attr_name
+        )
+        self.entity_id = async_generate_entity_id("sensor.{}", entity_id_name, hass=self.hass)
         self._attr_unique_id = f"{entry_id}_{endpoint.description.key}"
         self._attr_icon = endpoint.description.icon
         self._attr_state_class, self._attr_device_class = _get_statistics_meta(endpoint)
@@ -660,8 +694,19 @@ class UgreenNasSensor(CoordinatorEntity, SensorEntity):
             except (TypeError, ValueError):
                 return None
 
-        if self._key == "ugos_update_available":
-            return _firmware_update_state(raw)
+        if self._key == "online_status":
+            return ("Online" if raw else "Offline") if isinstance(raw, bool) else None
+
+        if self._key in ("ugos_update_available", "ugos_app_updates"):
+            online = self.coordinator.data.get("update_check_online")
+            if online is False:
+                return "Offline"
+            if self._key == "ugos_update_available":
+                return _firmware_update_state(raw)
+            names = _app_update_names(raw)
+            if names is None or (not names and online is not True):
+                return None
+            return len(names)
 
         if self._key.endswith("_utilization"):
             return _as_int_measurement(raw)
@@ -685,6 +730,12 @@ class UgreenNasSensor(CoordinatorEntity, SensorEntity):
                 self.coordinator.data.get(self._key),
                 self.hass.config.language,
             ))
+        elif self._key == "ugos_app_updates":
+            online = self.coordinator.data.get("update_check_online")
+            base_attrs["apps"] = (
+                (_app_update_names(self.coordinator.data.get(self._key)) or [])
+                if online is not False else []
+            )
 
         return base_attrs
 
