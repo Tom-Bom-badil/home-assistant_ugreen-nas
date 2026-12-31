@@ -1264,6 +1264,7 @@ NAS_SPECIFIC_STATUS_TEMPLATES_UPS: list[UgreenEntity] = [
         ("vendor", "Vendor", "mdi:factory", None, "data.ups_info.supplier"),
         ("power_free", "Power Remaining", "mdi:power-plug-battery", PERCENTAGE, "data.ups_info.battery_capacity"),
         ("battery_low", "Battery Low Threshold", "mdi:battery-low", PERCENTAGE, "data.ups_info.battery_capacity_low"),
+        ("battery_low_status", "Battery Low", "mdi:battery-alert", None, "calculated:ups_battery_low"),
         ("runtime", "Estimated Runtime", "mdi:timer-outline", None, "data.ups_info.estimate_supply_time"),
         ("runtime_raw", "Estimated Runtime (raw)", "mdi:timer-outline", UnitOfTime.SECONDS, "data.ups_info.estimate_supply_time"),
         ("standby_time", "Estimated Standby In", "mdi:timer-sand", None, "data.ups_info.enter_standby_time"),

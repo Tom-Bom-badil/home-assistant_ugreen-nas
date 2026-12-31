@@ -115,6 +115,10 @@ def _get_statistics_meta(
     ):
         return SensorStateClass.MEASUREMENT, None
 
+    # Lifetime disk counters.
+    if key.endswith(("_power_on_hours", "_power_on_count")):
+        return SensorStateClass.TOTAL, None
+
     # Storage operation and utilization values.
     if key.endswith(("_read_iops", "_write_iops", "_utilization")):
         return SensorStateClass.MEASUREMENT, None
@@ -708,7 +712,7 @@ class UgreenNasSensor(CoordinatorEntity, SensorEntity):
                 return None
             return len(names)
 
-        if self._key.endswith("_utilization"):
+        if self._key.endswith(("_utilization", "_power_on_hours", "_power_on_count")):
             return _as_int_measurement(raw)
 
         if self._attr_device_class == SensorDeviceClass.TIMESTAMP:

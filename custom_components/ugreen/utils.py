@@ -371,6 +371,15 @@ def _ups_seconds(raw: Any) -> int | None:
         return None
 
 
+def _ups_percentage(raw: Any) -> float | None:
+    """Return a validated percentage, without rounding."""
+    try:
+        percent = float(str(raw).strip().removesuffix("%"))
+        return percent if 0 <= percent <= 100 else None
+    except (TypeError, ValueError):
+        return None
+
+
 def _extract_ups_value(response: dict[str, Any], entity: UgreenEntity) -> Any:
     """Extract native UPS readings without turning missing data into zero."""
     data = get_ups_data(response)
@@ -397,13 +406,15 @@ def _extract_ups_value(response: dict[str, Any], entity: UgreenEntity) -> Any:
             return "Mains"
         return "Battery" if _ups_seconds(runtime) is not None else None
 
+    if path == "calculated:ups_battery_low":
+        charge = _ups_percentage(extract_value_from_path(response, "data.ups_info.battery_capacity"))
+        threshold = _ups_percentage(extract_value_from_path(response, "data.ups_info.battery_capacity_low"))
+        return str(charge <= threshold) if charge is not None and threshold is not None else None
+
     unit = entity.description.unit_of_measurement
     if unit == "%":
-        try:
-            percent = float(str(raw).strip().removesuffix("%"))
-            return int(round(percent)) if 0 <= percent <= 100 else None
-        except (TypeError, ValueError):
-            return None
+        percent = _ups_percentage(raw)
+        return int(round(percent)) if percent is not None else None
 
     # Both the display sensor and its raw counterpart use validated seconds.
     if path in ("data.ups_info.estimate_supply_time", "data.ups_info.enter_standby_time"):
