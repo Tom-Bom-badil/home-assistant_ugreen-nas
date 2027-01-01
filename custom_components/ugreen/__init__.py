@@ -2,24 +2,33 @@ import logging
 _LOGGER = logging.getLogger(__name__)
 
 import contextlib, os, shutil
-from datetime import timedelta
+
+from datetime import UTC, date, datetime, time, timedelta
+from math import floor
 from typing import Any
 from collections import defaultdict
+from collections.abc import Callable
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.helpers.device_registry import (
     async_get as async_get_device_registry,
     CONNECTION_NETWORK_MAC,
 )
+from homeassistant.util import slugify
+from homeassistant.util import dt as dt_util
 from .utils import get_entity_data_from_api
+
 from .api import UgreenApiClient
 from .entities import (
     ALL_NAS_COMMON_CONFIG_ENTITIES,
     ALL_NAS_COMMON_STATE_ENTITIES,
-    ALL_NAS_COMMON_BUTTON_ENTITIES
+    ALL_NAS_COMMON_SLOW_ENTITIES,
+    ALL_NAS_COMMON_BUTTON_ENTITIES,
+    ONLINE_STATUS_ENTITY,
 )
 from .const import (
     DOMAIN,
@@ -33,11 +42,15 @@ from .const import (
     CONF_USE_HTTPS,
     CONF_CONFIG_INTERVAL,
     CONF_STATE_INTERVAL,
+    CONF_SLOW_INTERVAL,
+    CONF_SLOW_RUNTIME,
     CONF_WS_INTERVAL,
     CONF_ENTITY_PREFIX,
     CONF_STANDALONE_DISKS,
     DEFAULT_SCAN_INTERVAL_STATE,
     DEFAULT_SCAN_INTERVAL_CONFIG,
+    DEFAULT_SCAN_INTERVAL_SLOW,
+    DEFAULT_SLOW_RUNTIME,
     DEFAULT_SCAN_INTERVAL_WS,
     MANUFACTURER,
 )
@@ -54,6 +67,105 @@ else:
     if DEVELOPER_MODE:
         apply_local_function_overrides()
         apply_local_log_overrides()
+
+
+SECONDS_PER_DAY = 86400
+
+
+def next_slow_run(
+    now: datetime, interval: int, runtime: time, previous: datetime | None = None
+) -> datetime:
+    """Return the next scheduled UTC time, independently of refresh duration."""
+    now_utc = now.astimezone(UTC)
+    step = timedelta(seconds=interval)
+
+    def at_runtime(day: date) -> datetime:
+        # UTC conversion also handles nonexistent local times during DST changes.
+        return datetime.combine(day, runtime, tzinfo=now.tzinfo).astimezone(UTC)
+
+    if interval % SECONDS_PER_DAY == 0:
+        days = timedelta(days=interval // SECONDS_PER_DAY)
+        day = (
+            previous.astimezone(now.tzinfo).date() + days
+            if previous is not None
+            else now.date()
+        )
+        candidate = at_runtime(day)
+        if previous is None and candidate <= now_utc:
+            day += timedelta(days=1)
+            candidate = at_runtime(day)
+        while candidate <= now_utc:
+            day += days
+            candidate = at_runtime(day)
+        return candidate
+
+    # Start from the next local clock time and align earlier slots to this anchor.
+    if previous is None:
+        anchor = at_runtime(now.date())
+        if anchor <= now_utc:
+            anchor = at_runtime(now.date() + timedelta(days=1))
+        return anchor + step * (floor((now_utc - anchor) / step) + 1)
+
+    # Maintain the elapsed-time cadence; skip missed slots instead of catching up.
+    slots = max(1, floor((now_utc - previous) / step) + 1)
+    return previous + step * slots
+
+
+@callback
+def async_start_slow_scheduler(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    coordinator: DataUpdateCoordinator,
+    interval: int,
+    runtime: time,
+) -> Callable[[], None]:
+    """Schedule slow refreshes and return an idempotent stop callback."""
+    stopped = False
+    unsubscribe = None
+    task = None
+
+    @callback
+    def schedule(previous: datetime | None = None) -> None:
+        nonlocal unsubscribe
+        if stopped or hass.is_stopping:
+            return
+        next_run = next_slow_run(dt_util.now(), interval, runtime, previous)
+        _LOGGER.debug(
+            "[UGREEN NAS] Next slow refresh: %s (%s)",
+            dt_util.as_local(next_run).isoformat(),
+            entry.entry_id,
+        )
+
+        @callback
+        def run(_now: datetime) -> None:
+            nonlocal unsubscribe, task
+            unsubscribe = None
+            if not stopped and not hass.is_stopping:
+                task = entry.async_create_background_task(
+                    hass, refresh(next_run), "UGREEN NAS slow refresh"
+                )
+
+        unsubscribe = async_track_point_in_utc_time(hass, run, next_run)
+
+    async def refresh(scheduled: datetime) -> None:
+        try:
+            if not stopped and not hass.is_stopping and not entry.pref_disable_polling:
+                await coordinator.async_refresh()
+        finally:
+            schedule(scheduled)
+
+    @callback
+    def stop() -> None:
+        nonlocal stopped, unsubscribe
+        stopped = True
+        if unsubscribe is not None:
+            unsubscribe()
+            unsubscribe = None
+        if task is not None and not task.done():
+            task.cancel()
+
+    schedule()
+    return stop
 
 
 async def async_install_frontend_files(hass: HomeAssistant) -> None:
@@ -130,30 +242,63 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         ]
     config_entities += await api.get_nas_specific_config_entities(session)
 
-    # check for disabled entities
-    disabled_unique_ids = {
-        reg_entry.unique_id
-        for reg_entry in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
-        if reg_entry.disabled_by is not None
-    }
-    #   Group entities by endpoint to reduce number of API calls, exclude disabled entities
+    # Read the disabled status on each polling cycle.
+    def get_disabled_unique_ids() -> set[str]:
+        return {
+            reg_entry.unique_id
+            for reg_entry in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+            if reg_entry.disabled_by is not None
+        }
+
+    def get_active_endpoint_groups(endpoint_to_entities, disabled_unique_ids):
+        """Keep endpoints required by at least one enabled entity."""
+        return {
+            endpoint: entities
+            for endpoint, entities in endpoint_to_entities.items()
+            if any(
+                f"{entry.entry_id}_{entity.description.key}" not in disabled_unique_ids
+                for entity in entities
+            )
+        }
+
+    # Group all configuration entities by endpoint.
     config_entities_grouped_by_endpoint = defaultdict(list)
     for entity in config_entities:
-        if f"{entry.entry_id}_{entity.description.key}" not in disabled_unique_ids:
-            config_entities_grouped_by_endpoint[entity.endpoint].append(entity)
-    #   Create the update function for the corresponding coordinator
+        config_entities_grouped_by_endpoint[entity.endpoint].append(entity)
+
+    # Create the update function for the corresponding coordinator.
     async def update_configuration_data() -> dict[str, Any]:
         if not api.nas_online:
             return {}
         try:
             _LOGGER.debug("[UGREEN NAS] Updating configuration data...")
-            endpoint_to_entities = hass.data[DOMAIN][entry.entry_id]["config_entities_grouped_by_endpoint"]
+            disabled_unique_ids = get_disabled_unique_ids()
+            endpoint_to_entities = get_active_endpoint_groups(
+                config_entities_grouped_by_endpoint, disabled_unique_ids
+            )
             data = await get_entity_data_from_api(api, session, endpoint_to_entities)
+
             if backup_entities:
-                data["backup"] = await api.get_backup_runtime_data(session)
+                backup_sensors_active = any(
+                    f"{entry.entry_id}_backup_task_{slugify(entity.task_key)}" not in disabled_unique_ids
+                    for entity in backup_entities
+                )
+                backup_controls_active = any(
+                    f"{entry.entry_id}_{key}" not in disabled_unique_ids
+                    for key in ("backup_task_select", "backup_task_start", "backup_task_stop")
+                )
+                if backup_sensors_active:
+                    data["backup"] = await api.get_backup_runtime_data(session)
+                elif backup_controls_active:
+                    data["backup"] = {
+                        "tasks": await api.get_backup_tasks(session),
+                        "logs": [],
+                    }
+
             return data
         except Exception as err:
             raise UpdateFailed(f"[UGREEN NAS] Configuration entities update error: {err}") from err
+
     #   Create the coordinator
     config_coordinator = DataUpdateCoordinator(
         hass,
@@ -172,22 +317,26 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     #   Build the entity list
     state_entities =  list(ALL_NAS_COMMON_STATE_ENTITIES)
     state_entities += await api.get_nas_specific_status_entities(session)
-    #   Group entities by endpoint to reduce number of API calls, exclude disabled entities
+
+    # Group all state entities by endpoint.
     state_entities_grouped_by_endpoint = defaultdict(list)
-    for entity in state_entities: # reduce number of API calls
-        if f"{entry.entry_id}_{entity.description.key}" not in disabled_unique_ids:
-            state_entities_grouped_by_endpoint[entity.endpoint].append(entity)
+    for entity in state_entities:
+        state_entities_grouped_by_endpoint[entity.endpoint].append(entity)
     _LOGGER.debug("[UGREEN NAS] List of state entities prepared.")
-    #   Create the update function for the corresponding coordinator
-    async def update_state_data() -> dict[str, Any]: # update for coordinator
+
+    # Create the update function for the corresponding coordinator.
+    async def update_state_data() -> dict[str, Any]:
         if not api.nas_online:
             return {}
         try:
             _LOGGER.debug("[UGREEN NAS] Updating state data...")
-            endpoint_to_entities = hass.data[DOMAIN][entry.entry_id]["state_entities_grouped_by_endpoint"]
+            endpoint_to_entities = get_active_endpoint_groups(
+                state_entities_grouped_by_endpoint, get_disabled_unique_ids()
+            )
             return await get_entity_data_from_api(api, session, endpoint_to_entities)
         except Exception as err:
             raise UpdateFailed(f"[UGREEN NAS] State entities update error: {err}") from err
+
     #   Create the coordinator
     state_coordinator = DataUpdateCoordinator(
         hass,
@@ -202,6 +351,56 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         ),
     )
 
+    ### Setup slow entities (rarely changing or potentially disk-waking data)
+    slow_entities = list(ALL_NAS_COMMON_SLOW_ENTITIES)
+    slow_entities_grouped_by_endpoint = defaultdict(list)
+    for entity in slow_entities:
+        slow_entities_grouped_by_endpoint[entity.endpoint].append(entity)
+
+    async def update_slow_data() -> dict[str, Any]:
+        _LOGGER.debug("[UGREEN NAS] Updating slow data...")
+        if not slow_entities or not api.nas_online:
+            return {}
+        try:
+            disabled_unique_ids = get_disabled_unique_ids()
+            endpoint_to_entities = get_active_endpoint_groups(
+                slow_entities_grouped_by_endpoint, disabled_unique_ids
+            )
+            if not endpoint_to_entities:
+                return {}
+
+            update_checks_active = any(
+                entity.description.key in ("ugos_update_available", "ugos_app_updates")
+                for entities in endpoint_to_entities.values()
+                for entity in entities
+            )
+            if update_checks_active:
+                online_data = config_coordinator.data or {}
+                # If the online-status sensor is disabled, check only when needed.
+                if (
+                    f"{entry.entry_id}_online_status" in disabled_unique_ids
+                    or "online_status" not in online_data
+                ):
+                    online_data = await get_entity_data_from_api(
+                        api, session, {ONLINE_STATUS_ENTITY.endpoint: [ONLINE_STATUS_ENTITY]}
+                    )
+                online = online_data.get("online_status")
+
+            data = await get_entity_data_from_api(api, session, endpoint_to_entities)
+            if update_checks_active:
+                data["update_check_online"] = online
+            return data
+        except Exception as err:
+            raise UpdateFailed(f"[UGREEN NAS] Slow entities update error: {err}") from err
+
+    slow_coordinator = DataUpdateCoordinator(
+        hass,
+        _LOGGER,
+        name="ugreen_slow",
+        update_method=update_slow_data,
+        update_interval=None,  # Scheduled separately at the configured clock time.
+    )
+
     ### Hand over all runtime objects to HA's data container
     hass.data[DOMAIN][entry.entry_id] = {
         "config_coordinator": config_coordinator,
@@ -210,6 +409,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         "state_coordinator": state_coordinator,
         "state_entities": state_entities,
         "state_entities_grouped_by_endpoint": state_entities_grouped_by_endpoint,
+        "slow_coordinator": slow_coordinator,
+        "slow_entities": slow_entities,
+        "slow_entities_grouped_by_endpoint": slow_entities_grouped_by_endpoint,
         "backup_entities": backup_entities,
         "selected_backup_task_key": "",
         "button_entities": ALL_NAS_COMMON_BUTTON_ENTITIES,
@@ -221,6 +423,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ### Initial entities refresh and start of keep-alive websocket
     await config_coordinator.async_config_entry_first_refresh()
     await state_coordinator.async_config_entry_first_refresh()
+    await slow_coordinator.async_config_entry_first_refresh()
     await api.start_ws_keepalive_task(
         session,
         lang="de-DE",
@@ -391,6 +594,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     ### Finalize init: Forward the setups to platforms
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    # Start the clock-based schedule after setup and the initial refresh.
+    slow_interval = int(entry.options.get(
+        CONF_SLOW_INTERVAL,
+        entry.data.get(CONF_SLOW_INTERVAL, DEFAULT_SCAN_INTERVAL_SLOW),
+    ))
+    slow_runtime = time.fromisoformat(entry.options.get(
+        CONF_SLOW_RUNTIME,
+        entry.data.get(CONF_SLOW_RUNTIME, DEFAULT_SLOW_RUNTIME),
+    ))
+    stop_slow_scheduler = async_start_slow_scheduler(
+        hass, entry, slow_coordinator, slow_interval, slow_runtime
+    )
+    hass.data[DOMAIN][entry.entry_id]["stop_slow_scheduler"] = stop_slow_scheduler
+    entry.async_on_unload(stop_slow_scheduler)
     _LOGGER.debug("[UGREEN NAS] Forwarded entry setups to platforms - setup complete.")
 
     return True
@@ -401,8 +619,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     data = hass.data.get(DOMAIN, {}).get(entry.entry_id, {})
 
-    ### Stop update intervals to prevent any further background work
-    for key in ("ws_coordinator", "state_coordinator", "config_coordinator"):
+    ### Stop the clock-based scheduler and update intervals
+    if stop_slow_scheduler := data.get("stop_slow_scheduler"):
+        stop_slow_scheduler()
+
+    for key in ("ws_coordinator", "state_coordinator", "config_coordinator", "slow_coordinator"):
         coord = data.get(key)
         if coord:
             coord.update_interval = None

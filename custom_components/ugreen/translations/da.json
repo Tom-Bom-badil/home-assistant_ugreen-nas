@@ -36,23 +36,8 @@
         "data_description": {
           "otp_code": "Den aktuelle 6-cifrede kode fra din godkendelsesapp. Koder udløber hurtigt, så send den med det samme."
         }
-      }
-    },
-    "error": {
-      "cannot_connect": "Forbindelsen mislykkedes. Kontrollér IP-adressen, porten og netværksforbindelsen.",
-      "invalid_auth": "Forbindelsesfejl eller ugyldige loginoplysninger. Kontrollér netværks- og brugerindstillingerne.",
-      "invalid_entity_prefix": "Ugyldigt enhedsnavn. Det skal begynde med et bogstav; derefter er kun bogstaver, tal og mellemrum tilladt.",
-      "entity_prefix_in_use": "Dette enhedsnavn bruges allerede af en anden UGREEN NAS.",
-      "unknown": "Der opstod en ukendt fejl.",
-      "invalid_otp": "Registreringen mislykkedes. Koden kan være udløbet eller indtastet forkert, eller kontoen har muligvis ikke 2FA aktiveret. Kontrollér logfilerne, og prøv igen med en ny kode."
-    },
-    "abort": {
-      "already_configured": "Denne UGREEN NAS er allerede konfigureret."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
+      },
+      "reconfigure": {
         "title": "Indstillinger for UGREEN NAS",
         "description": "Redigér forbindelses- og godkendelsesindstillingerne for din UGREEN NAS.",
         "data": {
@@ -73,44 +58,57 @@
           "use_https": "Brug en krypteret HTTPS-forbindelse (kræver HTTPS-port).",
           "use_otp": "Lad dette være fravalgt ved normale ændringer. Vælg og gem kun, hvis NAS-kontoen bruger 2FA, og Home Assistant endnu ikke er registreret, eller hvis du skal registrere igen. På næste skærm bliver du bedt om én kode."
         }
-      },
-      "advanced": {
-        "title": "Avancerede indstillinger",
-        "description": "Avancerede indstillinger og finjustering af integrationen og eksempeldashboardet.",
+      }
+    },
+    "error": {
+      "cannot_connect": "Forbindelsen mislykkedes. Kontrollér IP-adressen, porten og netværksforbindelsen.",
+      "invalid_auth": "Forbindelsesfejl eller ugyldige loginoplysninger. Kontrollér netværks- og brugerindstillingerne.",
+      "invalid_entity_prefix": "Ugyldigt enhedsnavn. Det skal begynde med et bogstav; derefter er kun bogstaver, tal og mellemrum tilladt.",
+      "entity_prefix_in_use": "Dette enhedsnavn bruges allerede af en anden UGREEN NAS.",
+      "unknown": "Der opstod en ukendt fejl.",
+      "invalid_otp": "Registreringen mislykkedes. Koden kan være udløbet eller indtastet forkert, eller kontoen har muligvis ikke 2FA aktiveret. Kontrollér logfilerne, og prøv igen med en ny kode."
+    },
+    "abort": {
+      "already_configured": "Denne UGREEN NAS er allerede konfigureret.",
+      "reconfigure_successful": "Forbindelsesindstillingerne er opdateret.",
+      "unique_id_mismatch": "Den tilsluttede enhed er ikke den oprindeligt konfigurerede NAS."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Trin 1 - Opdateringsintervaller",
         "data": {
           "state_interval": "Pollinginterval for statusentiteter (5 s)",
           "config_interval": "Pollinginterval for konfigurationsentiteter (60 s)",
-          "ws_interval": "Keepalive-API-ping (20 s)",
+          "slow_interval": "Opdateringsinterval for langsomme entiteter (86400 s)",
+          "slow_runtime": "Planlagt opdateringstidspunkt",
+          "ws_interval": "Keepalive-API-ping (20 s)"
+        },
+        "data_description": {
+          "state_interval": "Hvor ofte skal værdier, der ændres ofte, aflæses?",
+          "config_interval": "Hvor ofte skal værdier, der ændres mindre ofte, aflæses?",
+          "slow_interval": "Interval i sekunder for sjældent ændrede data eller data, der kan vække diske.",
+          "slow_runtime": "Det lokale tidspunkt i Home Assistant, som tidsplanen tager udgangspunkt i. Intervaller i hele dage udføres på dette tidspunkt.",
+          "ws_interval": "Hvor ofte skal der sendes en keepalive-ping til API’et via WebSocket?"
+        }
+      },
+      "dashboard": {
+        "title": "Trin 2: Eksempeldashboard",
+        "description": "Disse indstillinger gælder kun for eksempeldashboardet. Hvis du ikke bruger det, kan du ignorere dem.",
+        "data": {
           "dashboard_disk_columns": "[Eksempeldashboard] Maks. antal diskkolonner pr. række (5)",
           "dashboard_pool_columns": "[Eksempeldashboard] Maks. antal lagerpuljekolonner pr. række (2)",
           "dashboard_volume_columns": "[Eksempeldashboard] Maks. antal volumenkolonner pr. række (2)",
           "dashboard_image_file": "[Eksempeldashboard] Navn på billedfil (default_picture.png)"
         },
         "data_description": {
-          "state_interval": "Hvor ofte skal værdier, der ændres ofte, aflæses?",
-          "config_interval": "Hvor ofte skal værdier, der ændres mindre ofte, aflæses?",
-          "ws_interval": "Hvor ofte skal der sendes en keepalive-ping til API’et via WebSocket?",
           "dashboard_disk_columns": "Antal diskfelter for denne NAS, der vises ved siden af hinanden på dashboardet.",
           "dashboard_pool_columns": "Antal lagerpuljefelter for denne NAS, der vises ved siden af hinanden på dashboardet.",
           "dashboard_volume_columns": "Antal volumenfelter for denne NAS, der vises ved siden af hinanden på dashboardet.",
           "dashboard_image_file": "Individuel dashboardbilledfil for denne NAS i mappen www/community/ugreen/."
         }
-      },
-      "otp": {
-        "title": "Registrer en betroet enhed",
-        "description": "Indtast en aktuel kode fra din godkendelsesapp for at registrere denne Home Assistant hos NAS-enheden. Koden bruges med det samme og gemmes aldrig.\n\nAktuelt enheds-ID: `{client_id}`\n\nDette ID administreres automatisk og kan med vilje ikke redigeres. Hvis login begynder at mislykkes efter tilbagekaldelse af tillid på NAS-enheden, skal du blot registrere igen her.",
-        "data": {
-          "otp_code": "Kode fra godkendelsesapp"
-        },
-        "data_description": {
-          "otp_code": "Den aktuelle 6-cifrede kode. Koder udløber hurtigt, så send den med det samme."
-        }
       }
-    },
-    "error": {
-      "cannot_connect": "Forbindelsen mislykkedes. Kontrollér IP-adressen, porten og netværksforbindelsen.",
-      "invalid_auth": "Forbindelsesfejl eller ugyldige loginoplysninger. Kontrollér netværks- og brugerindstillingerne.",
-      "invalid_otp": "Registreringen mislykkedes. Koden kan være udløbet eller indtastet forkert. Prøv igen med en ny kode."
     }
   }
 }

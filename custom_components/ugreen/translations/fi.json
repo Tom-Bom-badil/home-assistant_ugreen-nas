@@ -36,23 +36,8 @@
         "data_description": {
           "otp_code": "Todennussovelluksen nykyinen 6-numeroinen koodi. Koodit vanhenevat nopeasti, joten lähetä se heti."
         }
-      }
-    },
-    "error": {
-      "cannot_connect": "Yhteyden muodostaminen epäonnistui. Tarkista IP-osoite, portti ja verkkoyhteys.",
-      "invalid_auth": "Yhteysvirhe tai virheelliset kirjautumistiedot. Tarkista verkko- ja käyttäjäasetukset.",
-      "invalid_entity_prefix": "Virheellinen laitenimi. Sen on alettava kirjaimella; sen jälkeen sallitaan vain kirjaimet, numerot ja välilyönnit.",
-      "entity_prefix_in_use": "Tämä laitenimi on jo toisen UGREEN NAS -laitteen käytössä.",
-      "unknown": "Tapahtui tuntematon virhe.",
-      "invalid_otp": "Rekisteröinti epäonnistui. Koodi on voinut vanhentua tai se on voitu kirjoittaa väärin, tai tilillä ei ehkä ole 2FA:ta käytössä. Tarkista lokit ja yritä uudelleen uudella koodilla."
-    },
-    "abort": {
-      "already_configured": "Tämä UGREEN NAS on jo määritetty."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
+      },
+      "reconfigure": {
         "title": "UGREEN NAS -asetukset",
         "description": "Muuta UGREEN NAS -laitteen yhteys- ja tunnistautumisasetuksia.",
         "data": {
@@ -73,44 +58,57 @@
           "use_https": "Käytä salattua HTTPS-yhteyttä (edellyttää HTTPS-porttia).",
           "use_otp": "Jätä tämä valitsematta tavallisia muutoksia varten. Valitse ja tallenna vain, jos NAS-tili käyttää 2FA:ta eikä Home Assistantia ole vielä rekisteröity, tai jos rekisteröinti on tehtävä uudelleen. Seuraavassa näkymässä pyydetään yksi koodi."
         }
-      },
-      "advanced": {
-        "title": "Lisäasetukset",
-        "description": "Integraation ja esimerkkikoontinäytön lisäasetukset ja hienosäätö.",
+      }
+    },
+    "error": {
+      "cannot_connect": "Yhteyden muodostaminen epäonnistui. Tarkista IP-osoite, portti ja verkkoyhteys.",
+      "invalid_auth": "Yhteysvirhe tai virheelliset kirjautumistiedot. Tarkista verkko- ja käyttäjäasetukset.",
+      "invalid_entity_prefix": "Virheellinen laitenimi. Sen on alettava kirjaimella; sen jälkeen sallitaan vain kirjaimet, numerot ja välilyönnit.",
+      "entity_prefix_in_use": "Tämä laitenimi on jo toisen UGREEN NAS -laitteen käytössä.",
+      "unknown": "Tapahtui tuntematon virhe.",
+      "invalid_otp": "Rekisteröinti epäonnistui. Koodi on voinut vanhentua tai se on voitu kirjoittaa väärin, tai tilillä ei ehkä ole 2FA:ta käytössä. Tarkista lokit ja yritä uudelleen uudella koodilla."
+    },
+    "abort": {
+      "already_configured": "Tämä UGREEN NAS on jo määritetty.",
+      "reconfigure_successful": "Yhteysasetukset päivitettiin onnistuneesti.",
+      "unique_id_mismatch": "Yhdistetty laite ei ole alun perin määritetty NAS."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Vaihe 1 - Kyselyvälit",
         "data": {
           "state_interval": "Tilaentiteettien kyselyväli (5 s)",
           "config_interval": "Määritysentiteettien kyselyväli (60 s)",
-          "ws_interval": "API:n keepalive-pingit (20 s)",
+          "slow_interval": "Hitaasti muuttuvien entiteettien kyselyväli (86400 s)",
+          "slow_runtime": "Ajastettu kyselyaika",
+          "ws_interval": "API:n keepalive-pingit (20 s)"
+        },
+        "data_description": {
+          "state_interval": "Kuinka usein usein muuttuvat arvot kysellään?",
+          "config_interval": "Kuinka usein harvemmin muuttuvat arvot kysellään?",
+          "slow_interval": "Kyselyväli sekunteina harvoin muuttuville tiedoille tai kyselyille, jotka voivat herättää levyjä.",
+          "slow_runtime": "Home Assistantin paikallinen kellonaika, johon aikataulu perustuu. Kokonaisten päivien kyselyvälit suoritetaan tähän aikaan.",
+          "ws_interval": "Kuinka usein API:n keepalive-ping lähetetään WebSocketin kautta?"
+        }
+      },
+      "dashboard": {
+        "title": "Vaihe 2: Esimerkkikoontinäyttö",
+        "description": "Nämä asetukset koskevat vain esimerkkikoontinäyttöä. Jos et käytä sitä, voit ohittaa ne.",
+        "data": {
           "dashboard_disk_columns": "[Esimerkkikoontinäyttö] Levyjen sarakkeiden enimmäismäärä rivillä (5)",
           "dashboard_pool_columns": "[Esimerkkikoontinäyttö] Tallennusvarantojen sarakkeiden enimmäismäärä rivillä (2)",
           "dashboard_volume_columns": "[Esimerkkikoontinäyttö] Taltioiden sarakkeiden enimmäismäärä rivillä (2)",
           "dashboard_image_file": "[Esimerkkikoontinäyttö] Kuvatiedoston nimi (default_picture.png)"
         },
         "data_description": {
-          "state_interval": "Kuinka usein usein muuttuvat arvot kysellään?",
-          "config_interval": "Kuinka usein harvemmin muuttuvat arvot kysellään?",
-          "ws_interval": "Kuinka usein API:n keepalive-ping lähetetään WebSocketin kautta?",
           "dashboard_disk_columns": "Tämän NAS-laitteen vierekkäin koontinäytössä näytettävien levyruutujen määrä.",
           "dashboard_pool_columns": "Tämän NAS-laitteen vierekkäin koontinäytössä näytettävien tallennusvarantoruutujen määrä.",
           "dashboard_volume_columns": "Tämän NAS-laitteen vierekkäin koontinäytössä näytettävien taltioruutujen määrä.",
           "dashboard_image_file": "Tämän NAS-laitteen yksilöllinen koontinäytön kuvatiedosto kansiossa www/community/ugreen/."
         }
-      },
-      "otp": {
-        "title": "Rekisteröi luotettu laite",
-        "description": "Anna todennussovelluksen nykyinen koodi rekisteröidäksesi tämän Home Assistantin NAS-laitteeseen. Koodi käytetään heti eikä sitä tallenneta koskaan.\n\nNykyinen laitetunnus: `{client_id}`\n\nTätä tunnusta hallitaan automaattisesti eikä sitä voi tarkoituksellisesti muokata. Jos kirjautuminen alkaa epäonnistua sen jälkeen, kun luottamus on poistettu NAS-laitteessa, rekisteröi laite uudelleen tässä.",
-        "data": {
-          "otp_code": "Todennussovelluksen koodi"
-        },
-        "data_description": {
-          "otp_code": "Nykyinen 6-numeroinen koodi. Koodit vanhenevat nopeasti, joten lähetä se heti."
-        }
       }
-    },
-    "error": {
-      "cannot_connect": "Yhteyden muodostaminen epäonnistui. Tarkista IP-osoite, portti ja verkkoyhteys.",
-      "invalid_auth": "Yhteysvirhe tai virheelliset kirjautumistiedot. Tarkista verkko- ja käyttäjäasetukset.",
-      "invalid_otp": "Rekisteröinti epäonnistui. Koodi on voinut vanhentua tai se on voitu kirjoittaa väärin. Yritä uudelleen uudella koodilla."
     }
   }
 }

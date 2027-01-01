@@ -5,6 +5,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from homeassistant.helpers.entity import EntityDescription
 
+from .const import UPS_CONFIG_ENDPOINT
 from .entities import UgreenEntity
 
 
@@ -155,6 +156,12 @@ def convert_string_to_number(value: Union[str, int, float, Decimal], decimal_pla
 def format_sensor_value(raw: Any, endpoint: UgreenEntity) -> Any:
     """Format a raw value based on the endpoint definition."""
     try:
+
+        # Native UPS readings are validated and normalized when extracted.
+        if endpoint.endpoint == UPS_CONFIG_ENDPOINT:
+            if endpoint.description.key in {"UPS_runtime", "UPS_standby_time"}:
+                return f"{raw} s" if raw is not None else "-"
+            return raw
 
         if endpoint.description.key.endswith(("_smart_last_test", "_smart_next_test")):
             return format_unix_timestamp(raw)
@@ -337,6 +344,85 @@ def extract_value_from_path(data: dict[str, Any], path: str) -> Any:
         return None
 
 
+def get_ups_data(response: Any) -> dict[str, Any]:
+    """Accept UPS data only from successful API responses."""
+    if isinstance(response, dict) and response.get("code") == 200:
+        data = response.get("data")
+        if isinstance(data, dict):
+            return data
+    return {}
+
+
+def ups_connected(data: dict[str, Any]) -> bool | None:
+    """Determine connection status from the connection flags exposed by UGOS."""
+    flags = [
+        data.get(key) for key in ("usb_ups_connected", "snmp_ups_connected", "nut_ups_connected")
+        if isinstance(data.get(key), bool)
+    ]
+    return any(flags) if flags else None
+
+
+def _ups_seconds(raw: Any) -> int | None:
+    """Return a positive UPS duration, excluding unknown and placeholder values."""
+    try:
+        seconds = int(str(raw))
+        return seconds if seconds > 0 and seconds != 65535 else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _ups_percentage(raw: Any) -> float | None:
+    """Return a validated percentage, without rounding."""
+    try:
+        percent = float(str(raw).strip().removesuffix("%"))
+        return percent if 0 <= percent <= 100 else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _extract_ups_value(response: dict[str, Any], entity: UgreenEntity) -> Any:
+    """Extract native UPS readings without turning missing data into zero."""
+    data = get_ups_data(response)
+    if not data:
+        return None
+
+    path = entity.path
+    raw = extract_value_from_path(response, path)
+    connected = ups_connected(data)
+
+    if path == "calculated:ups_connected" or path.endswith("_ups_connected"):
+        flag = connected if path == "calculated:ups_connected" else raw
+        return ("Connected" if flag else "Disconnected") if isinstance(flag, bool) else None
+
+    if path == "data.nut_server_enable":
+        return ("Enabled" if raw else "Disabled") if isinstance(raw, bool) else None
+
+    if connected is not True or isinstance(raw, bool):
+        return None
+
+    if path == "calculated:ups_power_source":
+        runtime = extract_value_from_path(response, "data.ups_info.estimate_supply_time")
+        if str(runtime).strip() == "-1":
+            return "Mains"
+        return "Battery" if _ups_seconds(runtime) is not None else None
+
+    if path == "calculated:ups_battery_low":
+        charge = _ups_percentage(extract_value_from_path(response, "data.ups_info.battery_capacity"))
+        threshold = _ups_percentage(extract_value_from_path(response, "data.ups_info.battery_capacity_low"))
+        return str(charge <= threshold) if charge is not None and threshold is not None else None
+
+    unit = entity.description.unit_of_measurement
+    if unit == "%":
+        percent = _ups_percentage(raw)
+        return int(round(percent)) if percent is not None else None
+
+    # Both the display sensor and its raw counterpart use validated seconds.
+    if path in ("data.ups_info.estimate_supply_time", "data.ups_info.enter_standby_time"):
+        return _ups_seconds(raw)
+
+    return (str(raw).strip() or None) if isinstance(raw, (str, int)) else None
+
+
 def _last_smart_detection(data: dict[str, Any]) -> dict[str, Any]:
     """Return the latest SMART detection entry selected by the UGOS UI."""
     results = ((data or {}).get("data", {}) or {}).get("result", []) or []
@@ -371,7 +457,14 @@ async def get_entity_data_from_api(
             try:
                 path = entity.path
 
-                if not path.startswith("calculated:"):
+                if endpoint_str == UPS_CONFIG_ENDPOINT:
+                    value = _extract_ups_value(response, entity)
+                elif entity.description.key in ("online_status", "ugos_update_available", "ugos_app_updates"):
+                    value = (
+                        extract_value_from_path(response, path)
+                        if isinstance(response, dict) and response.get("code") == 200 else None
+                    )
+                elif not path.startswith("calculated:"):
                     value = extract_value_from_path(response, path)
                 elif path.startswith("calculated:ram_total_size"):
                     value = sum(
@@ -509,3 +602,4 @@ def strip_parent_prefix(s: str | None) -> str:
     txt = _PREFIX_VENDOR_RX.sub("", txt)
     txt = _PREFIX_PARENT_RX.sub("", txt)
     return txt.strip()
+

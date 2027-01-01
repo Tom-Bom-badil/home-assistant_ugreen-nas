@@ -87,6 +87,10 @@ def _get_statistics_meta(
     if key.endswith("_power_free"):
         return SensorStateClass.MEASUREMENT, SensorDeviceClass.BATTERY
 
+    # Only the raw UPS durations are numeric sensors.
+    if key in {"UPS_runtime_raw", "UPS_standby_time_raw"}:
+        return None, SensorDeviceClass.DURATION
+
     # Percentages: CPU / RAM / SoC-accelerator usage.
     if key in {"cpu_usage", "mem_usage", "gpu_usage", "npu_usage", "vpu_encode", "vpu_decode"}:
         return SensorStateClass.MEASUREMENT, None
@@ -110,6 +114,10 @@ def _get_statistics_meta(
         key.startswith("device_fan") and key.endswith("_speed")
     ):
         return SensorStateClass.MEASUREMENT, None
+
+    # Lifetime disk counters.
+    if key.endswith(("_power_on_hours", "_power_on_count")):
+        return SensorStateClass.TOTAL, None
 
     # Storage operation and utilization values.
     if key.endswith(("_read_iops", "_write_iops", "_utilization")):
@@ -145,6 +153,8 @@ async def async_setup_entry(
     config_entities = hass.data[DOMAIN][entry.entry_id]["config_entities"]
     state_coordinator = hass.data[DOMAIN][entry.entry_id]["state_coordinator"]
     state_entities = hass.data[DOMAIN][entry.entry_id]["state_entities"]
+    slow_coordinator = hass.data[DOMAIN][entry.entry_id]["slow_coordinator"]
+    slow_entities = hass.data[DOMAIN][entry.entry_id]["slow_entities"]
 
     # --- get NAS DNS name once from "NAS Name" entity ---
     nas_device_id = ""
@@ -169,6 +179,12 @@ async def async_setup_entry(
         for entity in state_entities
     ]
 
+    # Slow sensors (scheduled polling)
+    slow_sensors = [
+        UgreenNasSensor(hass, entry.entry_id, slow_coordinator, entity)
+        for entity in slow_entities
+    ]
+
     # Backup sensors (one sensor per configured UGOS backup task)
     backup_entities = hass.data[DOMAIN][entry.entry_id].get("backup_entities") or []
     backup_sensors = [
@@ -177,7 +193,7 @@ async def async_setup_entry(
         if isinstance(entity, UgreenBackupTaskEntity)
     ]
 
-    async_add_entities(config_sensors + state_sensors + backup_sensors)
+    async_add_entities(config_sensors + state_sensors + slow_sensors + backup_sensors)
 
     # --------------------------------------------------------------------------
     # One summary entity per Pool / Volume / Disk / Cache under NAS root
@@ -614,6 +630,35 @@ def _firmware_update_attributes(data: object, language: str) -> dict[str, str]:
     }
 
 
+def _app_update_names(raw: object) -> list[str] | None:
+    """Return the reported app names, or None for an invalid update response."""
+    if not isinstance(raw, list):
+        return None
+
+    names = []
+    for app in raw:
+        if not isinstance(app, dict):
+            return None
+        translations = app.get("i18n")
+        name = next(
+            (
+                item["name"].strip()
+                for item in (translations if isinstance(translations, list) else [])
+                if isinstance(item, dict)
+                and isinstance(item.get("name"), str)
+                and item["name"].strip()
+            ),
+            None,
+        )
+        if not name:
+            app_id = app.get("appId")
+            if not isinstance(app_id, str) or not app_id.strip():
+                return None
+            name = app_id.strip()
+        names.append(name)
+    return sorted(names, key=str.casefold)
+
+
 # --------------------------------------------------------------------------------------
 # Regular sensors
 # --------------------------------------------------------------------------------------
@@ -632,7 +677,12 @@ class UgreenNasSensor(CoordinatorEntity, SensorEntity):
         self._nas_device_id = hass.data[DOMAIN][self._entry_id].get("nas_device_id", "")
         entity_prefix = _get_entity_prefix(hass, entry_id)
         self._attr_name = f"{entity_prefix} {endpoint.description.name}"
-        self.entity_id = async_generate_entity_id("sensor.{}", self._attr_name, hass=self.hass)
+        # Keep the legacy firmware entity ID for the example dashboard.
+        entity_id_name = (
+            f"{entity_prefix} Update Available"
+            if self._key == "ugos_update_available" else self._attr_name
+        )
+        self.entity_id = async_generate_entity_id("sensor.{}", entity_id_name, hass=self.hass)
         self._attr_unique_id = f"{entry_id}_{endpoint.description.key}"
         self._attr_icon = endpoint.description.icon
         self._attr_state_class, self._attr_device_class = _get_statistics_meta(endpoint)
@@ -648,10 +698,21 @@ class UgreenNasSensor(CoordinatorEntity, SensorEntity):
             except (TypeError, ValueError):
                 return None
 
-        if self._key == "ugos_update_available":
-            return _firmware_update_state(raw)
+        if self._key == "online_status":
+            return ("Online" if raw else "Offline") if isinstance(raw, bool) else None
 
-        if self._key.endswith("_utilization"):
+        if self._key in ("ugos_update_available", "ugos_app_updates"):
+            online = self.coordinator.data.get("update_check_online")
+            if online is False:
+                return "Offline"
+            if self._key == "ugos_update_available":
+                return _firmware_update_state(raw)
+            names = _app_update_names(raw)
+            if names is None or (not names and online is not True):
+                return None
+            return len(names)
+
+        if self._key.endswith(("_utilization", "_power_on_hours", "_power_on_count")):
             return _as_int_measurement(raw)
 
         if self._attr_device_class == SensorDeviceClass.TIMESTAMP:
@@ -673,6 +734,12 @@ class UgreenNasSensor(CoordinatorEntity, SensorEntity):
                 self.coordinator.data.get(self._key),
                 self.hass.config.language,
             ))
+        elif self._key == "ugos_app_updates":
+            online = self.coordinator.data.get("update_check_online")
+            base_attrs["apps"] = (
+                (_app_update_names(self.coordinator.data.get(self._key)) or [])
+                if online is not False else []
+            )
 
         return base_attrs
 
@@ -783,6 +850,7 @@ class UgreenNasRootObjectSummary(CoordinatorEntity, SensorEntity):
         self._entry_id = entry_id
         self._status = status_coord
         self._config = config_coord
+        self._slow = hass.data[DOMAIN][entry_id]["slow_coordinator"]
         self._kind = match_kind                   # "pool" | "volume" | "disk"
         self._mk = match_key                      # (p,) | (p,v) | (global_index,)
         self._nas_device_id = _get_entity_prefix_slug(hass, entry_id)
@@ -804,9 +872,11 @@ class UgreenNasRootObjectSummary(CoordinatorEntity, SensorEntity):
         self._attr_device_info = build_device_info(hass, entry_id, key="root")
 
     async def async_added_to_hass(self) -> None:
-        # refresh on BOTH coordinators
+        # Refresh when data from any relevant coordinator changes.
         self.async_on_remove(self._status.async_add_listener(self._refresh))
         self.async_on_remove(self._config.async_add_listener(self._refresh))
+        if self.hass.data[DOMAIN][self._entry_id]["slow_entities"]:
+            self.async_on_remove(self._slow.async_add_listener(self._refresh))
         self._rebuild()
         self.async_write_ha_state()
 
@@ -910,8 +980,8 @@ class UgreenNasRootObjectSummary(CoordinatorEntity, SensorEntity):
         return unique_id[len(prefix):] if unique_id.startswith(prefix) else unique_id
 
     def _coordinator_value(self, key: str) -> object:
-        """Return the unformatted value from either coordinator."""
-        for coordinator in (self._config, self._status):
+        """Return the unformatted value from the coordinators."""
+        for coordinator in (self._config, self._status, self._slow):
             data = coordinator.data or {}
             if key in data:
                 return data[key]
@@ -1149,3 +1219,4 @@ class UgreenNasRootObjectSummary(CoordinatorEntity, SensorEntity):
     def _refresh(self) -> None:
         self._rebuild()
         self.async_write_ha_state()
+
