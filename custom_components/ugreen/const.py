@@ -1,7 +1,11 @@
 DOMAIN = "ugreen"
 MANUFACTURER = "UGREEN"
 
-PLATFORMS = ["sensor", "button", "select", "text"]
+PLATFORMS = ["sensor", "button", "select", "text", "update"]
+
+# Firmware status sensor and the update entity sharing its data
+FIRMWARE_STATUS_KEY = "ugos_update_available"
+FIRMWARE_UPDATE_KEY = "ugos_firmware_update"
 
 STORAGE_TECHNOLOGY = "Linux mdadm"
 CACHE_TECHNOLOGY = "Linux lvm-v1"

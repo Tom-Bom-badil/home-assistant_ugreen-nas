@@ -32,6 +32,8 @@ from .entities import (
 )
 from .const import (
     DOMAIN,
+    FIRMWARE_STATUS_KEY,
+    FIRMWARE_UPDATE_KEY,
     PLATFORMS,
     UGOS_FIRMWARE_LANGUAGES,
     CONF_UGREEN_HOST,
@@ -252,13 +254,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     def get_active_endpoint_groups(endpoint_to_entities, disabled_unique_ids):
         """Keep endpoints required by at least one enabled entity."""
+        def is_active(key: str) -> bool:
+            # The update entity shares the data of the firmware status sensor.
+            keys = (key, FIRMWARE_UPDATE_KEY) if key == FIRMWARE_STATUS_KEY else (key,)
+            return any(f"{entry.entry_id}_{k}" not in disabled_unique_ids for k in keys)
+
         return {
             endpoint: entities
             for endpoint, entities in endpoint_to_entities.items()
-            if any(
-                f"{entry.entry_id}_{entity.description.key}" not in disabled_unique_ids
-                for entity in entities
-            )
+            if any(is_active(entity.description.key) for entity in entities)
         }
 
     # Group all configuration entities by endpoint.
