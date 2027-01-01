@@ -1,0 +1,116 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Konfiguratu UGREEN NAS",
+        "description": "Sartu zure UGREEN NAS gailuaren konexio-datuak.",
+        "data": {
+          "ugreen_host": "IP helbidea edo ostalari-izena",
+          "ugreen_port": "Ataka",
+          "username": "Administratzailearen erabiltzaile-izena",
+          "password": "Administratzailearen pasahitza",
+          "entity_prefix": "Gailuaren izen bakarra (lehenetsia: UGREEN NAS)",
+          "use_https": "Erabili HTTPS",
+          "use_otp": "Kontuan bi urratseko autentifikazioa erabiltzen da (2FA)"
+        },
+        "data_description": {
+          "ugreen_host": "Zure UGREEN NAS gailuaren IP helbidea edo ostalari-izena (adib. 192.168.1.100).",
+          "ugreen_port": "Konexiorako erabiltzen den ataka (lehenetsia: 9999 HTTPrako, 9443 HTTPSrako).",
+          "username": "Zure NAS gailuko administratzailearen erabiltzaile-izena.",
+          "password": "Zure NAS gailuko administratzailearen pasahitza (karaktere berezirik gabe – UGOS errorea!).",
+          "entity_prefix": "Letraz hasi behar da; ondoren letrak, zenbakiak eta zuriuneak onartzen dira.",
+          "use_https": "Erabili HTTPS konexiorako.",
+          "use_otp": "Markatu hau goiko NAS kontuak 2FA gaituta badauka soilik. Hurrengo pantailan kode bat eskatuko zaizu, Home Assistant gailu fidagarri gisa erregistratzeko, eta horrela ez du berriro koderik beharko."
+        }
+      },
+      "zeroconf": {
+        "title": "UGREEN NAS aurkitu da",
+        "description": "UGREEN NAS bat automatikoki aurkitu da sarean. Sartu zure kredentzialak gehitzeko."
+      },
+      "otp": {
+        "title": "Erregistratu Home Assistant gailu fidagarri gisa",
+        "description": "Zure NAS kontuak bi urratseko autentifikazioa erabiltzen du. Home Assistant-ek ezin du kodea eman berriro konektatzen den bakoitzean, beraz, behin bakarrik erregistratzen da gailu fidagarri gisa.\n\nSartu zure autentifikatzaile-aplikazioko uneko kode bat. Berehala erabiltzen da eta ez da inoiz gordetzen.\n\nErregistratuko den gailuaren IDa: `{client_id}`\n\nID hau automatikoki sortzen eta kudeatzen da. Ez duzu apuntatu edo inon sartu beharrik.",
+        "data": {
+          "otp_code": "Autentifikatzaile-kodea"
+        },
+        "data_description": {
+          "otp_code": "Zure autentifikatzaile-aplikazioko uneko 6 digituko kodea. Kodeak azkar iraungitzen dira, beraz, bidali berehala."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Konexioak huts egin du. Egiaztatu IP helbidea, ataka eta sareko konexioa.",
+      "invalid_auth": "Konexio-errorea edo kredentzial baliogabeak. Egiaztatu sarea eta erabiltzailearen ezarpenak.",
+      "invalid_entity_prefix": "Gailuaren izen baliogabea. Letraz hasi behar da; ondoren letrak, zenbakiak eta zuriuneak baino ez dira onartzen.",
+      "entity_prefix_in_use": "Beste UGREEN NAS batek dagoeneko erabiltzen du gailu-izen hau.",
+      "unknown": "Errore ezezagun bat gertatu da.",
+      "invalid_otp": "Erregistroak huts egin du. Baliteke kodea iraungita egotea edo gaizki idatzita egotea, edo kontuak 2FA gaituta ez izatea. Begiratu erregistroak eta saiatu kode berri batekin."
+    },
+    "abort": {
+      "already_configured": "UGREEN NAS hau dagoeneko konfiguratuta dago."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "UGREEN NAS ezarpenak",
+        "description": "Aldatu zure UGREEN NAS gailuaren konexio- eta autentifikazio-ezarpenak.",
+        "data": {
+          "ugreen_host": "IP helbidea edo ostalari-izena",
+          "ugreen_port": "Ataka",
+          "username": "Administratzailearen erabiltzaile-izena",
+          "password": "Administratzailearen pasahitza",
+          "entity_prefix": "Gailuaren izen bakarra (lehenetsia: UGREEN NAS)",
+          "use_https": "Erabili HTTPS",
+          "use_otp": "Erregistratu bi urratseko autentifikaziorako (2FA) gailu fidagarri bat"
+        },
+        "data_description": {
+          "ugreen_host": "Zure UGREEN NAS gailuaren IP helbidea edo ostalari-izena.",
+          "ugreen_port": "Konexiorako erabiltzen den ataka (lehenetsia: 9999 HTTPrako, 9443 HTTPSrako).",
+          "username": "Zure NAS gailuko administratzailearen erabiltzaile-izena.",
+          "password": "Zure NAS gailuko administratzailearen pasahitza (karaktere berezirik gabe – UGOS errorea!).",
+          "entity_prefix": "Letraz hasi behar da; ondoren letrak, zenbakiak eta zuriuneak onartzen dira.",
+          "use_https": "Erabili HTTPS konexio zifratua (HTTPS ataka behar da).",
+          "use_otp": "Utzi markatu gabe ohiko aldaketetarako. Markatu eta gorde aukera kasu hauetan bakarrik: NAS kontuak 2FA erabiltzen badu eta Home Assistant oraindik erregistratuta ez badago, edo berriro erregistratu behar baduzu. Hurrengo pantailan kode bat eskatuko zaizu."
+        }
+      },
+      "advanced": {
+        "title": "Ezarpen aurreratuak",
+        "description": "Integrazioaren eta adibideko aginte-panelaren ezarpen aurreratuak eta doikuntza fina.",
+        "data": {
+          "state_interval": "Egoera-entitateen galdeketa-tartea (5s)",
+          "config_interval": "Konfigurazio-entitateen galdeketa-tartea (60s)",
+          "ws_interval": "API keepalive ping-ak (20s)",
+          "dashboard_disk_columns": "[Adibideko aginte-panela] Errenkada bakoitzeko gehieneko disko-zutabe kopurua (5)",
+          "dashboard_pool_columns": "[Adibideko aginte-panela] Errenkada bakoitzeko gehieneko pool-zutabe kopurua (2)",
+          "dashboard_volume_columns": "[Adibideko aginte-panela] Errenkada bakoitzeko gehieneko bolumen-zutabe kopurua (2)",
+          "dashboard_image_file": "[Adibideko aginte-panela] Irudi-fitxategiaren izena (default_picture.png)"
+        },
+        "data_description": {
+          "state_interval": "Zenbatean behin kontsultatu behar dira maiz aldatzen diren balioak?",
+          "config_interval": "Zenbatean behin kontsultatu behar dira gutxiagotan aldatzen diren balioak?",
+          "ws_interval": "Zein maiztasunekin bidali behar da API keepalive ping bat WebSocket bidez?",
+          "dashboard_disk_columns": "Aginte-panelean elkarren ondoan erakutsiko diren NAS honetako disko-lauzen kopurua.",
+          "dashboard_pool_columns": "Aginte-panelean elkarren ondoan erakutsiko diren NAS honetako pool-lauzen kopurua.",
+          "dashboard_volume_columns": "Aginte-panelean elkarren ondoan erakutsiko diren NAS honetako bolumen-lauzen kopurua.",
+          "dashboard_image_file": "NAS honen aginte-panelerako irudi-fitxategi pertsonalizatua, www/community/ugreen/ karpetan."
+        }
+      },
+      "otp": {
+        "title": "Erregistratu gailu fidagarri bat",
+        "description": "Sartu zure autentifikatzaile-aplikazioko uneko kode bat Home Assistant hau NAS gailuarekin erregistratzeko. Kodea berehala erabiltzen da eta ez da inoiz gordetzen.\n\nUneko gailuaren IDa: `{client_id}`\n\nID hau automatikoki kudeatzen da eta nahita ez da editagarria. NAS gailuan konfiantza ezeztatu ondoren saio-hasierek huts egiten badute, erregistratu berriro hemen.",
+        "data": {
+          "otp_code": "Autentifikatzaile-kodea"
+        },
+        "data_description": {
+          "otp_code": "Uneko 6 digituko kodea. Kodeak azkar iraungitzen dira, beraz, bidali berehala."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Konexioak huts egin du. Egiaztatu IP helbidea, ataka eta sareko konexioa.",
+      "invalid_auth": "Konexio-errorea edo kredentzial baliogabeak. Egiaztatu sarea eta erabiltzailearen ezarpenak.",
+      "invalid_otp": "Erregistroak huts egin du. Baliteke kodea iraungita egotea edo gaizki idatzita egotea. Saiatu kode berri batekin."
+    }
+  }
+}
